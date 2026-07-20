@@ -14,6 +14,7 @@ import { useDepositNotifications } from '@/lib/wallet/depositNotifications';
 import TransactionList from '@/components/TransactionList';
 import BottomNav, { type NavTab } from '@/components/BottomNav';
 import SwipeToRemove from '@/components/SwipeToRemove';
+import PaxiLogo from '@/components/PaxiLogo';
 
 const HIDE_BALANCE_KEY = 'paxi-hide-balance';
 const MASK = '••••••';
@@ -159,7 +160,12 @@ export default function Dashboard({ onSend, onReceive, onAddToken, onSelectAsset
       {/* Header */}
       <div className="sticky top-0 z-40 bg-secondary/50 backdrop-blur-xl border-b border-foreground/5">
         <div className="max-w-md mx-auto px-6 py-4 flex items-center justify-between">
-          <h1 className="text-2xl font-bold text-accent">PAXI</h1>
+          <div className="flex items-center gap-2">
+            <PaxiLogo size={30} />
+            <h1 className="text-xl font-bold tracking-tight">
+              <span className="text-accent">PAXI</span> <span className="text-foreground/90">Wallet</span>
+            </h1>
+          </div>
         </div>
       </div>
 
@@ -245,7 +251,10 @@ export default function Dashboard({ onSend, onReceive, onAddToken, onSelectAsset
               <ArrowDownToLine className="w-4 h-4" />
               Receive
             </button>
-            <button className="bg-muted/50 border border-border rounded-lg py-3 text-xs font-semibold text-foreground/80 cursor-not-allowed flex flex-col items-center gap-1">
+            <button
+              onClick={() => onNavigate('trade')}
+              className="bg-accent/20 hover:bg-accent/30 border border-accent/50 rounded-lg py-3 text-xs font-semibold text-accent transition-colors flex flex-col items-center gap-1"
+            >
               <ArrowLeftRight className="w-4 h-4" />
               Swap
             </button>

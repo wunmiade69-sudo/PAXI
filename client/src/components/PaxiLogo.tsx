@@ -27,7 +27,7 @@ export default function PaxiLogo({ size = 64, glow = false, className }: PaxiLog
         alt="PAXI Wallet"
         width={size}
         height={size}
-        className="relative z-10 h-full w-full object-contain drop-shadow-[0_0_18px_rgba(245,166,35,0.25)]"
+        className="relative z-10 h-full w-full rounded-[28%] object-cover drop-shadow-[0_0_18px_rgba(245,166,35,0.25)]"
       />
     </div>
   );
