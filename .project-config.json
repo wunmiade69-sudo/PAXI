@@ -1,0 +1,42 @@
+{
+  "build_command": "pnpm run build",
+  "capabilities": [
+    "server",
+    "db",
+    "user"
+  ],
+  "dev_command": "pnpm run dev",
+  "env_vars": {
+    "DATABASE_URL": "mysql://MJxqbXEWeiedkun.e053eaa36757:nZNS9A39dnrD56kUQ3sE@gateway03.us-east-1.prod.aws.tidbcloud.com:4000/gfURtAByfk7a9UguJA92uh?ssl={\"rejectUnauthorized\":true}"
+  },
+  "experiments": [
+    "no_db_push"
+  ],
+  "git_remote": {
+    "repo_url": "https://7f0548f6b28a1758d9bf7be630d36cb4.artifacts.cloudflare.net/git/prod/gfURtAByfk7a9UguJA92uh.git",
+    "expiration": "2026-07-11T12:07:02.317Z",
+    "token": "art_v1_5bb09d5fd81875e14acbdad5be57e1e450f2049a?expires=1783771622",
+    "backend": "GIT_BACKEND_ARTIFACTS"
+  },
+  "name": "paxi-wallet",
+  "path": "/home/ubuntu/paxi-wallet",
+  "port": 3000,
+  "secrets": {
+    "BUILT_IN_FORGE_API_KEY": "DgEoV5KFkLJyskWnoVQVLx",
+    "BUILT_IN_FORGE_API_URL": "https://forge.manus.ai",
+    "JWT_SECRET": "HiHwEcGL9cRzyqxuBwU27o",
+    "OAUTH_SERVER_URL": "https://api.manus.im",
+    "OWNER_NAME": "PAXI OFFICIAL",
+    "OWNER_OPEN_ID": "CFNAPpuEDV4rHfTGnP8x4z",
+    "VITE_ANALYTICS_ENDPOINT": "https://manus-analytics.com",
+    "VITE_ANALYTICS_WEBSITE_ID": "093420c5-04e9-42cf-9f2a-3244cbaeee7e",
+    "VITE_APP_ID": "gfURtAByfk7a9UguJA92uh",
+    "VITE_APP_LOGO": "",
+    "VITE_APP_TITLE": "PAXI Wallet Beta v0.1",
+    "VITE_FRONTEND_FORGE_API_KEY": "HiVkGbqwNwK4sLoZsTLHrN",
+    "VITE_FRONTEND_FORGE_API_URL": "https://forge.manus.ai",
+    "VITE_OAUTH_PORTAL_URL": "https://manus.im"
+  },
+  "template_id": "web-db-user",
+  "test_command": "pnpm test"
+}
