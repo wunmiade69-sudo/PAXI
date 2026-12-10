@@ -55,8 +55,86 @@ begin
   end if;
   if v_approval.action_type <> 'set_feature_flag'
      or jsonb_typeof(v_approval.payload) <> 'object'
-     or (v_approval.payload->>'flagId') !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$'
-     or jsonb_typeof(v_approval.payload->'isEnabled') <> 'boolean' then
+     or coalesce(v_approval.payload->>'flagId', '') !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12} then
+    raise exception 'invalid_approval_payload' using errcode = '22023';
+  end if;
+
+  v_flag_id := (v_approval.payload->>'flagId')::uuid;
+  v_enabled := (v_approval.payload->>'isEnabled')::boolean;
+
+  select * into v_flag from public.feature_flags where id = v_flag_id for update;
+  if not found then
+    raise exception 'feature_flag_not_found' using errcode = 'P0002';
+  end if;
+
+  update public.feature_flags
+  set is_enabled = v_enabled,
+      updated_at = now(),
+      updated_by = p_approver_admin_user_id,
+      last_updated_by = p_approver_admin_user_id
+  where id = v_flag_id;
+
+  update public.admin_action_approvals
+  set status = 'executed',
+      reviewed_by = p_approver_admin_user_id,
+      reviewed_at = now(),
+      executed_at = now(),
+      updated_at = now(),
+      execution_error = null
+  where id = p_approval_id;
+
+  insert into public.audit_logs (
+    actor_type, actor_id, action, entity_type, entity_id,
+    before_data, after_data, ip_address, user_agent
+  ) values (
+    'admin', p_approver_admin_user_id, 'admin.approval.executed',
+    'feature_flags', v_flag_id,
+    jsonb_build_object('is_enabled', v_flag.is_enabled),
+    jsonb_build_object('is_enabled', v_enabled, 'approval_id', p_approval_id, 'requested_by', v_approval.requested_by),
+    p_ip_address, p_user_agent
+  );
+
+  return jsonb_build_object('success', true, 'approvalId', p_approval_id, 'flagId', v_flag_id, 'isEnabled', v_enabled);
+end;
+$$;
+
+revoke all on function public.admin_execute_feature_flag_approval(uuid, uuid, inet, text) from public, anon, authenticated;
+grant execute on function public.admin_execute_feature_flag_approval(uuid, uuid, inet, text) to service_role;
+
+-- Fine-grained capability grants. Existing role assignments are not changed.
+update public.admin_roles
+set permissions = coalesce(permissions, '{}'::jsonb) || jsonb_build_object(
+  'service_controls', jsonb_build_object('view', true, 'request_change', true, 'approve_change', true),
+  'maintenance', jsonb_build_object('view', true, 'request_change', true, 'approve_change', true),
+  'admin_approvals', jsonb_build_object('view', true, 'request', true, 'approve', true),
+  'economy_reports', jsonb_build_object('view', true)
+)
+where name = 'Super Admin';
+
+update public.admin_roles
+set permissions = coalesce(permissions, '{}'::jsonb) || jsonb_build_object(
+  'service_controls', jsonb_build_object('view', true, 'request_change', false, 'approve_change', false),
+  'maintenance', jsonb_build_object('view', true, 'request_change', false, 'approve_change', false),
+  'admin_approvals', jsonb_build_object('view', true, 'request', false, 'approve', false),
+  'economy_reports', jsonb_build_object('view', true)
+)
+where name = 'Admin';
+
+update public.admin_roles
+set permissions = coalesce(permissions, '{}'::jsonb) || jsonb_build_object(
+  'economy_reports', jsonb_build_object('view', true),
+  'admin_approvals', jsonb_build_object('view', true, 'request', false, 'approve', false)
+)
+where name = 'Treasury Manager';
+
+do $$
+begin
+  if not exists (select 1 from public.admin_roles where name = 'Super Admin') then
+    raise exception 'Super Admin role missing; operations permissions were not provisioned';
+  end if;
+end $$;
+
+     or jsonb_typeof(v_approval.payload->'isEnabled') is distinct from 'boolean' then
     raise exception 'invalid_approval_payload' using errcode = '22023';
   end if;
 
