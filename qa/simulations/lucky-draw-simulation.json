@@ -1,0 +1,77 @@
+{
+  "targetUrl": "http://localhost:3000/lucky-draw#tgWebAppData=query_id%3Dsimulation%26auth_date%3D0%26hash%3Dinvalid&tgWebAppVersion=7.10&tgWebAppPlatform=ios",
+  "title": "PAXI",
+  "path": "/lucky-draw",
+  "bodyText": "Lucky Draw\n🎫\nNo Active Draw\n\nThere is no lucky draw event currently running. Check back soon!\n\n🏠\nHome\n⛏️\nMining\n🎁\nRewards\n💰\nWallet\n👤\nMe",
+  "bodyHtmlLength": 372271,
+  "events": [
+    {
+      "kind": "console:log",
+      "value": "[Telegram.WebView] > postEvent web_app_set_header_color {color_key: bg_color}"
+    },
+    {
+      "kind": "console:log",
+      "value": "[Telegram.WebView] > postEvent web_app_set_bottom_bar_color {color: #ffffff}"
+    },
+    {
+      "kind": "console:log",
+      "value": "[Telegram.WebView] > postEvent web_app_request_theme "
+    },
+    {
+      "kind": "console:log",
+      "value": "[Telegram.WebView] > postEvent web_app_request_viewport "
+    },
+    {
+      "kind": "console:log",
+      "value": "[Telegram.WebView] > postEvent web_app_request_safe_area "
+    },
+    {
+      "kind": "console:log",
+      "value": "[Telegram.WebView] > postEvent web_app_request_content_safe_area "
+    },
+    {
+      "kind": "console:debug",
+      "value": "[vite] connecting..."
+    },
+    {
+      "kind": "console:debug",
+      "value": "[Manus] Debug collector initialized (no rrweb, UI events only)"
+    },
+    {
+      "kind": "console:debug",
+      "value": "[vite] connected."
+    },
+    {
+      "kind": "console:warning",
+      "value": "Telegram Mini App SDK initialization failed: LaunchParamsRetrieveError: Unable to retrieve launch parameters from any known source. Perhaps, you have opened your app outside Telegram?\n📖 Refer to docs for more information:\nhttps://docs.telegram-mini-apps.com/packages/telegram-apps-bridge/environment\n\nCollected errors:\nSource: window.location.href / Invalid k"
+    },
+    {
+      "kind": "console:warning",
+      "value": "Telegram Mini App SDK initialization failed: LaunchParamsRetrieveError: Unable to retrieve launch parameters from any known source. Perhaps, you have opened your app outside Telegram?\n📖 Refer to docs for more information:\nhttps://docs.telegram-mini-apps.com/packages/telegram-apps-bridge/environment\n\nCollected errors:\nSource: window.location.href / Invalid k"
+    },
+    {
+      "kind": "requestfailed",
+      "value": "POST https://adgfjjrcsutmezzlovad.supabase.co/functions/v1/automatic-interstitial net::ERR_NAME_NOT_RESOLVED"
+    },
+    {
+      "kind": "console:error",
+      "value": "Failed to load resource: net::ERR_NAME_NOT_RESOLVED"
+    },
+    {
+      "kind": "console:warning",
+      "value": "Automatic Monetag schedule could not be initialized Error: Failed to send a request to the Edge Function\n    at invokeAdFunction (http://localhost:3000/src/features/ads/services/adRewardService.ts?t=1786816014061:14:9)\n    at async scheduleAutomaticAd (http://localhost:3000/src/shared/layouts/AppShell.tsx?t=1786816054363:22:24)"
+    },
+    {
+      "kind": "requestfailed",
+      "value": "POST https://adgfjjrcsutmezzlovad.supabase.co/functions/v1/automatic-interstitial net::ERR_NAME_NOT_RESOLVED"
+    },
+    {
+      "kind": "console:error",
+      "value": "Failed to load resource: net::ERR_NAME_NOT_RESOLVED"
+    },
+    {
+      "kind": "console:warning",
+      "value": "Automatic Monetag schedule could not be initialized Error: Failed to send a request to the Edge Function\n    at invokeAdFunction (http://localhost:3000/src/features/ads/services/adRewardService.ts?t=1786816014061:14:9)\n    at async scheduleAutomaticAd (http://localhost:3000/src/shared/layouts/AppShell.tsx?t=1786816054363:22:24)"
+    }
+  ]
+}

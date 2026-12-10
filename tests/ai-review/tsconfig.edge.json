@@ -1,0 +1,15 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "allowImportingTsExtensions": true,
+    "baseUrl": "../..",
+    "paths": { "npm:@supabase/supabase-js@2": ["node_modules/@supabase/supabase-js"] }
+  },
+  "include": ["edge-runtime.d.ts", "../../supabase/functions/admin-ai-public-help/index.ts", "../../supabase/functions/_shared/adminAiPublicHelp.ts"]
+}

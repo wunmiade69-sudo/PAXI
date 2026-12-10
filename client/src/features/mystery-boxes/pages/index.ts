@@ -1,0 +1,1 @@
+export { MysteryBoxPage } from './MysteryBoxPage';

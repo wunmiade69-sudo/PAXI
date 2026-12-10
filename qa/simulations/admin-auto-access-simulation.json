@@ -1,0 +1,7 @@
+{
+  "targetOrigin": "http://localhost:3000",
+  "path": "/admin/dashboard",
+  "bodyText": "☰\nPAXI Admin Panel\nLogout\n📊Dashboard\nDashboard\n\nTotal Users\n\n15420\n\n👥\n\nActive Users\n\n8932\n\n🟢\n\nDaily Active\n\n5123\n\n📊\n\nVIP Users\n\n342\n\n⭐\n\nMining Activity\n\n12450\n\n⛏\n\nMarketplace Sales\n\n4532\n\n🛒\n\nReward Pool Balance\n\n500,000\n\n🎁\n\nJackpot Prize Pool\n\n125,000\n\n💎\nReferral Statistics\n\nTotal Referrals: 28340\n\nActive Referrals: 15200\n\nLucky Draw Statistics\n\nTotal Draws: 89\n\nTotal Participants: 45000",
+  "adminSessionSet": true,
+  "events": []
+}

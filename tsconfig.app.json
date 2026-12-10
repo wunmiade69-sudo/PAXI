@@ -1,0 +1,49 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "useDefineForClassFields": true,
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "skipLibCheck": true,
+
+    /* Bundler mode (Vite) */
+    "moduleResolution": "Bundler",
+    "allowImportingTsExtensions": true,
+    "isolatedModules": true,
+    "moduleDetection": "force",
+    "noEmit": true,
+    "jsx": "react-jsx",
+
+    /* Strictness - production-grade type safety */
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "exactOptionalPropertyTypes": false,
+    "forceConsistentCasingInFileNames": true,
+
+    /* Path aliases - mirror the feature-based architecture */
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["client/src/*"],
+      "@app/*": ["client/src/app/*"],
+      "@features/*": ["client/src/features/*"],
+      "@shared/*": ["client/src/shared/*"],
+      "@components/*": ["client/src/shared/components/*"],
+      "@layouts/*": ["client/src/shared/layouts/*"],
+      "@hooks/*": ["client/src/shared/hooks/*"],
+      "@types/*": ["client/src/shared/types/*"],
+      "@utils/*": ["client/src/shared/utils/*"],
+      "@constants/*": ["client/src/shared/constants/*"],
+      "@contexts/*": ["client/src/shared/contexts/*"],
+      "@services/*": ["client/src/services/*"],
+      "@lib/*": ["client/src/lib/*"],
+      "@stores/*": ["client/src/stores/*"],
+      "@config/*": ["client/src/config/*"],
+      "@assets/*": ["attached_assets/*"]
+    }
+  },
+  "include": ["client/src"]
+}

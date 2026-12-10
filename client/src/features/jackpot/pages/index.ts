@@ -1,0 +1,2 @@
+export { JackpotPage } from './JackpotPage';
+

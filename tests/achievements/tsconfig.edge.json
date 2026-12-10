@@ -1,0 +1,8 @@
+{
+  "extends": "../ai-review/tsconfig.edge.json",
+  "include": [
+    "../ai-review/edge-runtime.d.ts",
+    "../../supabase/functions/achievement-board/index.ts",
+    "../../supabase/functions/admin-achievements/index.ts"
+  ]
+}

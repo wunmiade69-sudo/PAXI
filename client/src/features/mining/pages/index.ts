@@ -1,0 +1,2 @@
+export { MiningPage } from './MiningPage';
+

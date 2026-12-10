@@ -1,0 +1,10 @@
+{
+  "extends": "../ai-review/tsconfig.edge.json",
+  "include": [
+    "../ai-review/edge-runtime.d.ts",
+    "../../supabase/functions/admin-tasks/index.ts",
+    "../../supabase/functions/_shared/manualTaskTarget.ts",
+    "../../supabase/functions/admin-reward-pools/index.ts",
+    "../../supabase/functions/_shared/rewardPoolInput.ts"
+  ]
+}

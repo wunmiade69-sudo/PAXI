@@ -1,0 +1,4 @@
+{
+  "project_id": "adgfjjrcsutmezzlovad",
+  "sql": "SELECT timestamp, event_message, log_attributes FROM logs WHERE timestamp >= now() - INTERVAL 24 HOUR AND (event_message ILIKE '%spin%' OR event_message ILIKE '%digest%' OR event_message ILIKE '%mystery%') ORDER BY timestamp DESC LIMIT 100"
+}

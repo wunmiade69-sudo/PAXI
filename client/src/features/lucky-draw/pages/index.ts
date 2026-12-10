@@ -1,0 +1,2 @@
+export { LuckyDrawPage } from './LuckyDrawPage';
+

@@ -1,0 +1,40 @@
+project_id = "paxi"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "storage"]
+extra_search_path = ["public"]
+max_rows = 1000
+
+[db]
+port = 54322
+major_version = 15
+
+[studio]
+enabled = true
+port = 54323
+
+[auth]
+enabled = true
+site_url = "http://localhost:5173"
+additional_redirect_urls = []
+jwt_expiry = 3600
+enable_signup = false
+
+# PAXI does not use Supabase's built-in email/OAuth signup flow.
+# Users are provisioned via a server-side Telegram initData verification
+# step (Sprint 4 - Authentication) which creates the auth.users row and
+# the linked public.users row together.
+
+[functions.track-task-engagement]
+verify_jwt = true
+
+[functions.wallet-custom-token]
+verify_jwt = true
+
+[functions.wallet-broadcast]
+verify_jwt = true
+
+[functions.wallet-market-data]
+verify_jwt = true

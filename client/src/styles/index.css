@@ -1,0 +1,243 @@
+/* PAXI: graphite surfaces, gold actions and value, violet secondary emphasis.
+   Space Grotesk headings and IBM Plex Sans body copy retain the product identity. */
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --color-ink: #0f0d1b;
+  --color-surface: #17142a;
+  --color-paper: #f5f3fa;
+  --color-mist: #9c97b8;
+  --color-gold: #f2b84b;
+  --color-violet: #8b7cf6;
+  --color-success: #46d49a;
+  --color-warning: #f7b955;
+  --color-danger: #f36c86;
+}
+
+/* Global, non-feature-specific styles only.
+   Component-level styling should be done with Tailwind utility classes. */
+
+html,
+body {
+  height: 100%;
+  background-color: #0F0D1B;
+  overflow: hidden; /* the app shell itself never scrolls/bounces */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+:root {
+  --paxi-telegram-content-safe-area-top: 0px;
+  --paxi-telegram-content-safe-area-bottom: 0px;
+}
+
+#root {
+  height: 100%;
+  min-width: 0;
+  /* PAXI owns the in-app color system. Telegram host theme values are kept
+     separately for SDK awareness and never replace the approved dark UI. */
+  background-color: #0F0D1B;
+  color: #F5F3FA;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Nested scroll regions (sidebar, main content, page bodies) need this
+   for smooth touch-drag scrolling on some mobile browser engines. */
+.overflow-y-auto,
+.overflow-auto {
+  -webkit-overflow-scrolling: touch;
+}
+
+/* PAXI-owned visual tokens. Do not bind application surfaces directly to
+   Telegram's light/dark host values: Telegram may inject a light theme even
+   while the approved PAXI interface remains dark. */
+:root {
+  --paxi-ink: #0F0D1B;
+  --paxi-surface: #17142A;
+  --paxi-paper: #F5F3FA;
+  --paxi-mist: #9C97B8;
+  --paxi-gold: #F2B84B;
+}
+
+/* The player shell owns its viewport; navigation is an in-flow, non-scrolling
+   row rather than an overlay. Legacy per-page bottom padding remains intact. */
+.paxi-app-shell {
+  height: 100vh;
+  height: 100dvh;
+  min-width: 0;
+  color-scheme: dark;
+}
+
+.paxi-auth-page {
+  color-scheme: dark;
+  padding-top: max(env(safe-area-inset-top, 0px), var(--paxi-telegram-content-safe-area-top, 0px));
+  padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--paxi-telegram-content-safe-area-bottom, 0px));
+}
+
+.paxi-shell-scroll {
+  overscroll-behavior-y: contain;
+  scroll-padding-block: 1rem;
+}
+
+/* Only oversized semantic headings inside the player shell are restrained.
+   Balance figures, reward amounts and the separate admin layout are untouched. */
+.paxi-app-shell :where(h1, h2, h3):is(.text-3xl, .text-4xl, .text-5xl, .text-6xl) {
+  font-size: clamp(1.25rem, 5vw, 1.5rem);
+  line-height: 1.3;
+  letter-spacing: -0.025em;
+  text-transform: none;
+  overflow-wrap: anywhere;
+}
+
+:is(.paxi-app-shell, .paxi-auth-page) :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--paxi-gold);
+  outline-offset: 3px;
+}
+
+/* Legacy Telegram utility names intentionally resolve to the original PAXI
+   palette so existing authored components retain their exact dark aesthetic. */
+.bg-tg-bg { background-color: var(--paxi-ink); }
+.bg-tg-secondary-bg { background-color: var(--paxi-surface); }
+.bg-tg-secondary-bg\/50 { background-color: rgb(23 20 42 / 0.5); }
+.bg-tg-secondary-bg\/95 { background-color: rgb(23 20 42 / 0.95); }
+.text-tg-text { color: var(--paxi-paper); }
+.text-tg-hint { color: var(--paxi-mist); }
+.text-tg-link { color: var(--paxi-gold); }
+.bg-tg-link { background-color: var(--paxi-gold); }
+.bg-tg-link\/10 { background-color: rgb(242 184 75 / 0.1); }
+.bg-tg-button { background-color: var(--paxi-gold); }
+.text-tg-button-text { color: var(--paxi-ink); }
+
+/* Skeleton animation */
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.animate-shimmer {
+  background: linear-gradient(90deg, rgba(23, 20, 42, 0.1) 25%, rgba(156, 151, 184, 0.1) 50%, rgba(23, 20, 42, 0.1) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 2s infinite;
+}
+
+@keyframes paxi-confetti-fall {
+  0% { opacity: 1; transform: translate3d(0, -8px, 0) rotate(0deg); }
+  100% { opacity: 0; transform: translate3d(var(--paxi-confetti-x), var(--paxi-confetti-y), 0) rotate(var(--paxi-confetti-rotation)); }
+}
+
+.paxi-confetti-piece {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 6px;
+  height: 10px;
+  border-radius: 2px;
+  animation: paxi-confetti-fall 950ms cubic-bezier(0.23, 1, 0.32, 1) var(--paxi-confetti-delay) both;
+}
+
+/* Spin Wheel presentation: motion confirms the server-settled result without
+   changing the wheel's outcome or reward logic. */
+@keyframes paxi-spin-aura {
+  0%, 100% { opacity: 0.45; transform: scale(0.96); }
+  50% { opacity: 0.9; transform: scale(1.04); }
+}
+
+@keyframes paxi-spin-pointer-tick {
+  0%, 100% { transform: rotate(0deg); }
+  35% { transform: rotate(5deg); }
+  70% { transform: rotate(-3deg); }
+}
+
+@keyframes paxi-spin-burst {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.35); }
+  20% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.35); }
+}
+
+@keyframes paxi-spin-spark {
+  0% { opacity: 0; transform: translateY(4px) scaleY(0.3); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-42px) scaleY(1); }
+}
+
+.paxi-spin-aura { animation: paxi-spin-aura 1800ms ease-in-out infinite; }
+.paxi-spin-pointer { transform-origin: 50% 0%; }
+.paxi-spin-pointer-active { animation: paxi-spin-pointer-tick 160ms ease-out; }
+.paxi-spin-burst { animation: paxi-spin-burst 720ms cubic-bezier(0.23, 1, 0.32, 1) both; }
+.paxi-spin-spark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 4px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--paxi-gold);
+  transform-origin: 50% 0%;
+  animation: paxi-spin-spark 760ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+.paxi-spin-spark:nth-child(2) { transform: rotate(45deg); }
+.paxi-spin-spark:nth-child(3) { transform: rotate(90deg); }
+.paxi-spin-spark:nth-child(4) { transform: rotate(135deg); }
+.paxi-spin-spark:nth-child(5) { transform: rotate(180deg); }
+.paxi-spin-spark:nth-child(6) { transform: rotate(225deg); }
+.paxi-spin-spark:nth-child(7) { transform: rotate(270deg); }
+.paxi-spin-spark:nth-child(8) { transform: rotate(315deg); }
+
+/* A finite confirmation reveal, rendered in a focus-trapped dialog portal. */
+@keyframes paxi-prize-enter {
+  from { opacity: 0; transform: translate(-50%, -45%) scale(0.88); }
+  to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+@keyframes paxi-prize-overlay {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes paxi-prize-confetti {
+  0% { opacity: 0; transform: translate(0, 40px) rotate(0deg); }
+  15% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--piece-x), -75px) rotate(var(--piece-turn)); }
+}
+.paxi-prize-reveal {
+  transform: translate(-50%, -50%);
+  overflow-wrap: anywhere;
+  color-scheme: dark;
+}
+.paxi-prize-reveal[data-state="open"] { animation: paxi-prize-enter 440ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+.paxi-prize-overlay[data-state="open"] { animation: paxi-prize-overlay 180ms ease-out both; }
+.paxi-prize-confetti {
+  position: absolute;
+  top: 70px;
+  left: 50%;
+  width: 5px;
+  height: 10px;
+  border-radius: 2px;
+  animation: paxi-prize-confetti 950ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Include utility and JS-driven transitions in the player shell. The app
+     still renders final state; no loading or reward outcome is simulated. */
+  .paxi-app-shell *,
+  .paxi-app-shell *::before,
+  .paxi-app-shell *::after,
+  .paxi-auth-page *,
+  .paxi-auth-page *::before,
+  .paxi-auth-page *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .animate-shimmer { animation: none; }
+  .paxi-confetti-piece { animation: none; opacity: 0; }
+  .paxi-spin-aura,
+  .paxi-spin-pointer-active,
+  .paxi-spin-burst,
+  .paxi-spin-spark { animation: none; }
+  .paxi-prize-reveal[data-state="open"],
+  .paxi-prize-overlay[data-state="open"] { animation: none; }
+  .paxi-prize-confetti { display: none; }
+}

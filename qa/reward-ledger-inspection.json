@@ -1,0 +1,4 @@
+{
+  "project_id": "adgfjjrcsutmezzlovad",
+  "query": "SELECT n.nspname AS schema_name, p.proname, pg_get_functiondef(p.oid) AS definition FROM pg_proc AS p JOIN pg_namespace AS n ON n.oid = p.pronamespace WHERE p.proname = 'grant_reward' AND n.nspname IN ('public', 'extensions') LIMIT 5;"
+}

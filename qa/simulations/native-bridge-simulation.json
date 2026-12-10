@@ -1,0 +1,21 @@
+{
+  "targetUrl": "https://paxilaunch-lpegalf7.manus.space/launch-49280689?tgWebAppPlatform=ios&tgWebAppVersion=7.10&tgWebAppData=query_id%3Dsimulation%26auth_date%3D0%26hash%3Dinvalid",
+  "title": "paxilaunch-lpegalf7.manus.space",
+  "path": "/",
+  "bodyText": "This site can’t be reached\n\npaxilaunch-lpegalf7.manus.space unexpectedly closed the connection.\n\nTry:\n\nChecking the connection\nChecking the proxy and the firewall\nERR_CONNECTION_CLOSED\nReload\nDetails",
+  "bodyHtmlLength": 45172,
+  "events": [
+    {
+      "kind": "requestfailed",
+      "value": "GET https://paxilaunch-lpegalf7.manus.space/launch-49280689?tgWebAppPlatform=ios&tgWebAppVersion=7.10&tgWebAppData=query_id%3Dsimulation%26auth_date%3D0%26hash%3Dinvalid net::ERR_CONNECTION_CLOSED"
+    },
+    {
+      "kind": "navigation",
+      "value": "page.goto: net::ERR_CONNECTION_CLOSED at https://paxilaunch-lpegalf7.manus.space/launch-49280689?tgWebAppPlatform=ios&tgWebAppVersion=7.10&tgWebAppData=query_id%3Dsimulation%26auth_date%3D0%26hash%3Dinvalid\nCall log:\n\u001b[2m  - navigating to \"https://paxilaunch-lpegalf7.manus.space/launch-49280689?tgWe"
+    },
+    {
+      "kind": "requestfailed",
+      "value": "GET https://paxilaunch-lpegalf7.manus.space/launch-49280689?tgWebAppPlatform=ios&tgWebAppVersion=7.10&tgWebAppData=query_id%3Dsimulation%26auth_date%3D0%26hash%3Dinvalid net::ERR_CONNECTION_CLOSED"
+    }
+  ]
+}

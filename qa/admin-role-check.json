@@ -1,0 +1,4 @@
+{
+  "project_id": "adgfjjrcsutmezzlovad",
+  "query": "SELECT u.telegram_id, ar.name AS role_name, au.is_active FROM public.users AS u JOIN public.admin_users AS au ON au.user_id = u.id JOIN public.admin_roles AS ar ON ar.id = au.role_id WHERE u.telegram_id = '7416266174' AND au.is_active = true LIMIT 1;"
+}

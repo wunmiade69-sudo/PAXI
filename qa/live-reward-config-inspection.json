@@ -1,0 +1,4 @@
+{
+  "project_id": "adgfjjrcsutmezzlovad",
+  "query": "SELECT (SELECT count(*) FROM public.items WHERE category = 'mystery_box' AND is_active = true) AS active_box_items, (SELECT count(*) FROM public.mystery_box_config WHERE is_active = true) AS active_box_configs, (SELECT count(*) FROM public.mystery_box_rewards WHERE is_active = true) AS active_box_rewards, (SELECT n.nspname FROM pg_extension AS e JOIN pg_namespace AS n ON n.oid = e.extnamespace WHERE e.extname = 'pgcrypto' LIMIT 1) AS pgcrypto_schema LIMIT 1;"
+}

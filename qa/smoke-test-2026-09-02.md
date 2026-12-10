@@ -1,0 +1,5 @@
+# Non-authenticated live smoke test — 2026-09-02
+
+The production root loads the PAXI access rail and presents a Telegram identity-unlock screen rather than a blank page. The dashboard route initially shows the branded startup screen, then settles to the same protected identity gate. The Wallet route settles to a BSC settlement identity gate and does not expose balances, deposit submission, withdrawal, or approval controls. The Tasks route settles to a mission identity gate and does not expose verification, claim, XP, or reward controls. The administrator route redirects to `/admin/auth` and shows a permission-gated control screen; treasury, reward-pool, settlement, campaign, and moderation controls remain unavailable.
+
+No login, Telegram authorization, task verification, claim, ad watch, wallet operation, deposit, withdrawal, purchase, spin, draw, referral, guild, or administrator mutation was performed. The smoke test therefore confirms public startup and unauthenticated fail-closed behavior only; authenticated Telegram acceptance remains unverified.
