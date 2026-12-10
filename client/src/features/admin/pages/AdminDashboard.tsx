@@ -34,6 +34,7 @@ import GuildVipCampaignsSection from '../components/sections/GuildVipCampaignsSe
 import StreakRestoreSection from '../components/sections/StreakRestoreSection';
 import AiAssistantSection from '../components/sections/AiAssistantSection';
 import AchievementsSection from '../components/sections/AchievementsSection';
+import AdminOperationsSection from '../components/sections/AdminOperationsSection';
 
 type AdminSection = 
   | 'dashboard'
@@ -65,7 +66,8 @@ type AdminSection =
   | 'streak_restore'
   | 'ai_assistant'
   | 'achievements'
-  | 'emergency_controls';
+  | 'emergency_controls'
+  | 'admin_operations';
 
 interface SectionConfig {
   id: AdminSection;
@@ -166,6 +168,7 @@ export function AdminDashboard(): JSX.Element {
     { id: 'audit_logs', label: 'Audit Logs', icon: '📜', component: <AuditLogsSection />, requiredPermission: ['audit_logs', 'view'] },
     { id: 'paxi_shield', label: 'PAXI Shield', icon: '🛡️', component: <PaxiShieldSection />, requiredPermission: ['paxi_shield', 'view'] },
     { id: 'emergency_controls', label: 'Emergency Controls', icon: '🚨', component: <EmergencyControlsSection />, requiredPermission: ['settings', 'edit'] },
+    { id: 'admin_operations', label: 'Operations & Economy', icon: '🧭', component: <AdminOperationsSection />, requiredPermission: ['service_controls', 'view'], alternatePermission: ['economy_reports', 'view'] },
   ];
 
   const visibleSections = sections.filter(section => {
