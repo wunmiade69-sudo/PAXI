@@ -74,16 +74,16 @@ export const AdRewardCard: React.FC = () => {
     <Card
       variant="default"
       padding="lg"
-      className="mb-6 overflow-hidden border border-gold/15 bg-surface shadow-[0_14px_32px_rgba(3,2,12,0.15)]"
+      className="mb-5 overflow-hidden rounded-2xl border border-gold/20 bg-gradient-to-br from-surface via-surface to-[#211b30] shadow-[0_14px_32px_rgba(3,2,12,0.15)]"
     >
       <CardContent className="space-y-3.5">
-        <div className="flex items-center justify-between">
+        <div className="flex min-w-0 items-center justify-between gap-3">
           <div>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-gold">
-              Sponsored rewards
+            <p className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-gold">
+              <span className="h-1.5 w-1.5 rounded-full bg-gold" aria-hidden="true" /> Sponsored ad
             </p>
             <h3 className="mt-0.5 font-semibold text-paper">
-              Watch an ad, earn rewards
+              Earn a verified reward
             </h3>
           </div>
           <span
@@ -94,14 +94,14 @@ export const AdRewardCard: React.FC = () => {
           </span>
         </div>
 
-        <p className="text-sm leading-6 text-mist">
+        <p className="text-sm leading-5 text-mist [overflow-wrap:anywhere]">
           {rewardAmount === null ? 'Choose when to watch. PAXI confirms the reward and your daily eligibility on the server.'
             : `Reward for this view: ${rewardAmount.toLocaleString()} ${currency}. Credit requires provider confirmation.`}
         </p>
 
         <ol className="grid grid-cols-3 gap-2 text-xs" aria-label="Ad reward steps">
           {['Watch', 'Verify', 'Reward'].map((label, index) => <li key={label}
-            className={`rounded-lg border px-2 py-2 text-center ${status === 'success' || (index === 0 && status === 'playing') || (index === 1 && (status === 'verifying' || status === 'pending')) ? 'border-gold/30 bg-gold/10 text-gold' : 'border-paper/10 text-mist'}`}>
+            className={`min-w-0 rounded-lg border px-2 py-2.5 text-center font-medium transition-colors duration-200 ${status === 'success' || (index === 0 && (status === 'playing' || status === 'verifying' || status === 'pending')) || (index === 1 && (status === 'verifying' || status === 'pending')) ? 'border-gold/30 bg-gold/10 text-gold' : 'border-paper/10 bg-ink/20 text-mist'}`}>
             {index + 1}. {label}
           </li>)}
         </ol>
@@ -110,8 +110,7 @@ export const AdRewardCard: React.FC = () => {
           role="status"
           aria-live="polite"
         >
-          Follow the ad’s instructions. Only an eligible provider-confirmed view
-          can earn a reward; closing an ad is not proof of completion.
+          Watch only when you choose. PAXI credits the reward after the ad provider confirms an eligible view; closing the ad is not completion proof.
         </p>
 
         {status === "success" ? (
@@ -137,7 +136,7 @@ export const AdRewardCard: React.FC = () => {
         )}
 
         {status === 'pending' && <Button variant="secondary" fullWidth onClick={() => void flow.current?.checkStatus()}>Check view status</Button>}
-        <p className="text-[11px] leading-5 text-mist">One ad per tap. Closing an ad does not confirm a reward. No automatic replay.</p>
+        <p className="text-[11px] leading-5 text-mist">One opt-in view per tap. No auto-play, accidental-click reward or automatic replay.</p>
 
         {errorMessage && (
           <p

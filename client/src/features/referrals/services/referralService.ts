@@ -12,6 +12,9 @@ export interface ReferralEntry {
   joinedAt: string;
   isValidated: boolean;
   qualifyingActivityCount: number;
+  dailyCheckinCompleted: boolean;
+  miningClaimCompleted: boolean;
+  lastActivityAt: string | null;
 }
 
 export interface MilestoneProgress {
@@ -25,10 +28,10 @@ const REFERRAL_REWARD_REFERENCE_TYPES = ['referral_milestone'];
 
 /**
  * Caller-bound server projection. It returns the current user's referral list
- * only, plus an authoritative 0/2 activity count for each pending invite.
+ * only, plus the authoritative two-step onboarding status for every invite.
  */
 export async function getMyReferrals(): Promise<ReferralEntry[]> {
-  const { data, error } = await (supabase as any).rpc('get_my_referral_status');
+  const { data, error } = await (supabase as any).rpc('get_my_referral_status_details');
   if (error) throw new Error(error.message);
 
   return (data ?? []).map((row: any) => ({
@@ -41,6 +44,9 @@ export async function getMyReferrals(): Promise<ReferralEntry[]> {
     joinedAt: row.joined_at,
     isValidated: Boolean(row.is_validated),
     qualifyingActivityCount: Math.min(2, Math.max(0, Number(row.qualifying_activity_count) || 0)),
+    dailyCheckinCompleted: Boolean(row.daily_checkin_completed) || Boolean(row.is_validated),
+    miningClaimCompleted: Boolean(row.mining_claim_completed) || Boolean(row.is_validated),
+    lastActivityAt: typeof row.last_activity_at === 'string' ? row.last_activity_at : null,
   }));
 }
 

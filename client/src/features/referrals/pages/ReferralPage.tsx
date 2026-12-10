@@ -1,15 +1,15 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 // PAXI Referral Command Card: an authenticated, Telegram-native invite surface.
 // Referral codes and rewards stay server-issued; this component only renders and shares them.
 import { useNavigate } from 'react-router-dom';
 import { TopHeader } from '@/shared/layouts';
-import { Card, CardContent, Button, Badge, SkeletonLoader, EmptyState } from '@/shared/components/ui';
+import { Card, CardContent, Button, Badge, SkeletonLoader } from '@/shared/components/ui';
 import { useAuthStore } from '@stores/authStore';
 import { haptics } from '@/lib/telegram/telegramClient';
 import { buildTelegramReferralLink, buildTelegramReferralShareLink } from '@/lib/telegram/referralLink';
 import { configService } from '@/lib/config/configService';
 import { copyTextToClipboard } from '@/lib/clipboard';
-import { EquippedIdentityAvatar } from '@/shared/components/common/EquippedIdentityAvatar';
+import { ReferralProgressBoard } from '../components/ReferralProgressBoard';
 import { getEquippedAvatarCosmetics, type EquippedAvatarCosmetic } from '@/shared/services/equippedCosmeticService';
 import {
   getMyReferrals,
@@ -56,6 +56,10 @@ export const ReferralPage: React.FC = () => {
   const [referralCode, setReferralCode] = useState<string | null>(null);
   const [shareError, setShareError] = useState<string | null>(null);
   const [referralAvatars, setReferralAvatars] = useState<Map<string, EquippedAvatarCosmetic>>(new Map());
+  const [lastUpdatedAt, setLastUpdatedAt] = useState<number | null>(null);
+  const lastRefreshAttemptRef = useRef(0);
+  const activeAccountRef = useRef<string | null>(null);
+  const hasLoadedAccountRef = useRef(false);
 
   const config = configService.getConfig();
   const botUsername = config.telegramBotUsername.replace(/^@/, '').trim();
@@ -66,7 +70,22 @@ export const ReferralPage: React.FC = () => {
   useEffect(() => {
     if (!bootstrap) return;
     let isMounted = true;
-    setIsLoading(true);
+    const accountId = bootstrap.profile.id;
+    const accountChanged = activeAccountRef.current !== accountId;
+    if (accountChanged) {
+      activeAccountRef.current = accountId;
+      hasLoadedAccountRef.current = false;
+      setReferrals([]);
+      setMilestones([]);
+      setReferralAvatars(new Map());
+      setReferralCode(null);
+      setLastUpdatedAt(null);
+      setStatisticsUnavailable(false);
+      setMilestonesUnavailable(false);
+      setIsLoading(true);
+    } else if (!hasLoadedAccountRef.current) {
+      setIsLoading(true);
+    }
     setShareError(null);
     (async () => {
       try {
@@ -89,6 +108,7 @@ export const ReferralPage: React.FC = () => {
 
         if (!isMounted) return;
         setReferrals(referralList);
+        if (referralResult.status === 'fulfilled') setLastUpdatedAt(Date.now());
         setStatisticsUnavailable(referralResult.status === 'rejected');
         setMilestonesUnavailable(milestoneResult.status === 'rejected');
         setReferralAvatars(avatarFrames);
@@ -105,13 +125,35 @@ export const ReferralPage: React.FC = () => {
         console.error('Failed to load referral data:', err);
         if (isMounted) setShareError('Referral data could not be loaded right now.');
       } finally {
-        if (isMounted) setIsLoading(false);
+        if (isMounted) {
+          setIsLoading(false);
+          hasLoadedAccountRef.current = true;
+        }
       }
     })();
     return () => {
       isMounted = false;
     };
   }, [bootstrap?.profile.id, retryKey]);
+
+  useEffect(() => {
+    if (!bootstrap?.profile.id) return;
+    const refreshWhenVisible = () => {
+      if (document.visibilityState !== 'visible') return;
+      const now = Date.now();
+      if (now - lastRefreshAttemptRef.current < 15_000) return;
+      lastRefreshAttemptRef.current = now;
+      setRetryKey((key) => key + 1);
+    };
+    window.addEventListener('focus', refreshWhenVisible);
+    document.addEventListener('visibilitychange', refreshWhenVisible);
+    const refreshInterval = window.setInterval(refreshWhenVisible, 30_000);
+    return () => {
+      window.removeEventListener('focus', refreshWhenVisible);
+      document.removeEventListener('visibilitychange', refreshWhenVisible);
+      window.clearInterval(refreshInterval);
+    };
+  }, [bootstrap?.profile.id]);
 
   const validatedReferrals = referrals.filter((r) => r.isValidated).length;
   const pendingReferrals = referrals.length - validatedReferrals;
@@ -200,7 +242,7 @@ export const ReferralPage: React.FC = () => {
               </div>
               {shareError ? <p className="mt-3 text-xs text-red-300" role="alert">{shareError}</p> : null}
             </div>
-            <p className="text-xs leading-5 text-mist">New friends start as pending. Their invite is confirmed after one daily check-in and one mining claim.</p>
+            <p className="text-xs leading-5 text-mist">New invites stay pending until PAXI records both steps: one daily check-in and one mining claim. You can see each step below.</p>
           </CardContent>
         </Card>
 
@@ -226,7 +268,13 @@ export const ReferralPage: React.FC = () => {
         {(statisticsUnavailable || milestonesUnavailable) && <div role="alert" className="rounded-xl border border-danger/25 p-3 text-sm text-mist"><p>Some referral statistics are unavailable. Failed reads are not counted as zero.</p><Button variant="secondary" size="sm" className="mt-2" onClick={() => setRetryKey((key) => key + 1)}>Refresh statistics</Button></div>}
 
         <div>
-          <h3 className="mb-4 font-bold text-paper px-1">Milestones</h3>
+          <div className="mb-3 flex flex-wrap items-end justify-between gap-2 px-1">
+            <div>
+              <h3 className="font-bold text-paper">Milestones</h3>
+              <p className="mt-1 text-xs text-mist">Only fully confirmed referrals count toward these thresholds.</p>
+            </div>
+            <span className="text-xs font-semibold text-success">{validatedReferrals} confirmed</span>
+          </div>
           {milestonesUnavailable ? <p className="text-sm text-mist">Milestone progress is unavailable.</p> : milestones.length === 0 ? (
             <p className="text-sm text-mist">No milestones configured yet.</p>
           ) : (
@@ -253,71 +301,28 @@ export const ReferralPage: React.FC = () => {
           )}
         </div>
 
-        <div>
-          <h3 className="mb-4 font-bold text-paper px-1">Referral History</h3>
-          {statisticsUnavailable ? <p className="text-sm text-mist">Referral history is unavailable.</p> : referrals.length > 0 ? (
-            <div className="space-y-3">
-              {referrals.map((referral) => (
-                <Card key={referral.id} variant="default" padding="md">
-                  <CardContent className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <EquippedIdentityAvatar displayName={referral.displayName} cosmetic={referralAvatars.get(referral.userId)} className="h-10 w-10" />
-                      <div>
-                        <p className="font-medium text-paper">{referral.displayName}</p>
-                        <p className="text-[10px] text-mist uppercase font-bold">Joined {new Date(referral.joinedAt).toLocaleDateString()}</p>
-                        {!referral.isValidated && (() => {
-                          const completedActivities = Math.min(2, Math.max(0, referral.qualifyingActivityCount));
-                          const remainingActivities = 2 - completedActivities;
-                          const progressPercent = completedActivities * 50;
-                          return (
-                            <div
-                              className="mt-2 w-full max-w-xs"
-                              aria-label={`${remainingActivities} qualifying activities left`}
-                              title="The invite becomes confirmed after one daily check-in and one mining claim."
-                            >
-                              <div className="flex items-center justify-between gap-2 text-[10px] font-semibold uppercase tracking-[0.08em] text-gold">
-                                <span>{completedActivities}/2 activities</span>
-                                <span>{remainingActivities} left</span>
-                              </div>
-                              <div
-                                className="mt-1 h-1.5 overflow-hidden rounded-full bg-gold/15"
-                                role="progressbar"
-                                aria-valuemin={0}
-                                aria-valuemax={2}
-                                aria-valuenow={completedActivities}
-                                aria-label={`${completedActivities} of 2 qualifying activities completed`}
-                              >
-                                <div
-                                  className="h-full rounded-full bg-gold transition-[width] duration-200"
-                                  style={{ width: `${progressPercent}%` }}
-                                />
-                              </div>
-                              <Button
-                                variant="secondary"
-                                size="sm"
-                                className="mt-2"
-                                onClick={handleCopyLink}
-                                disabled={!referralLink}
-                                title="Copy your unique PAXI referral link"
-                              >
-                                {copied ? '✓ Link copied' : 'Share Referral Link'}
-                              </Button>
-                            </div>
-                          );
-                        })()}
-                      </div>
-                    </div>
-                    <Badge variant={referral.isValidated ? 'success' : 'default'} size="sm">
-                      {referral.isValidated ? 'Confirmed' : 'Registered · pending'}
-                    </Badge>
-                  </CardContent>
-                </Card>
-              ))}
+        <section className="space-y-3" aria-labelledby="referral-history-title">
+          <div className="flex flex-wrap items-end justify-between gap-2 px-1">
+            <div>
+              <h3 id="referral-history-title" className="font-bold text-paper">Invite progress</h3>
+              <p className="mt-1 text-xs text-mist">Each invited account needs two confirmed onboarding actions.</p>
+            </div>
+            <button type="button" onClick={() => setRetryKey((key) => key + 1)} disabled={isLoading} className="inline-flex min-h-11 items-center text-xs font-semibold text-gold disabled:opacity-50">
+              {isLoading ? 'Refreshing…' : 'Refresh progress ↻'}
+            </button>
+          </div>
+          {statisticsUnavailable ? (
+            <div className="rounded-xl border border-danger/25 bg-danger/5 p-3 text-sm text-mist" role="alert">
+              <p>Invite progress could not be refreshed. We have not counted missing data as zero.</p>
+              <Button variant="secondary" size="sm" className="mt-2" onClick={() => setRetryKey((key) => key + 1)}>Retry invite progress</Button>
             </div>
           ) : (
-            <EmptyState title="No referrals yet" description="Invite friends to begin building your network." icon="🤝" />
+            <ReferralProgressBoard referrals={referrals} avatars={referralAvatars} />
           )}
-        </div>
+          <p className="text-[10px] text-mist" role="status" aria-live="polite">
+            {lastUpdatedAt ? `Last refreshed ${new Date(lastUpdatedAt).toLocaleTimeString()}. Progress is read from PAXI’s server records.` : 'Waiting for the latest server progress.'}
+          </p>
+        </section>
       </main>
     </div>
   );

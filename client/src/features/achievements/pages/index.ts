@@ -1,2 +1,1 @@
-export { AchievementsPageV2 as AchievementsPage } from './AchievementsPageV2';
-
+export { AchievementsPage } from './AchievementsPage';

@@ -576,10 +576,10 @@ export const GuildBoardPage = (): React.JSX.Element => {
       {myGuild && (
         <Card variant="default" padding="lg">
           <CardContent>
-            <div className="flex items-start justify-between gap-3">
-              <div className="flex min-w-0 items-center gap-3">
+            <div className="flex min-w-0 flex-wrap items-start justify-between gap-3">
+              <div className="flex min-w-0 flex-1 items-center gap-3">
                 <div className="rounded-xl border border-gold/30 bg-gold/5 p-1"><GuildCrest className="h-9 w-9" /></div>
-                <div className="min-w-0"><p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-gold">Your Guild</p><h4 className="mt-1 truncate font-semibold text-white">{myGuild.name} <span className="font-mono text-xs text-blue-300">[{myGuild.tag}]</span></h4><p className="mt-1 text-xs capitalize text-slate-400">{myGuild.my_role} access · {activeMemberCount} active now</p></div>
+                <div className="min-w-0"><p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-gold">Your Guild</p><h4 className="mt-1 break-words font-semibold text-white [overflow-wrap:anywhere]">{myGuild.name} <span className="font-mono text-xs text-blue-300">[{myGuild.tag}]</span></h4><p className="mt-1 text-xs capitalize text-slate-400">{myGuild.my_role} access · {activeMemberCount} active now</p></div>
               </div>
               <span className={`shrink-0 rounded-full border px-2 py-1 text-[10px] font-semibold uppercase tracking-wide ${currentWarHeader?.status === 'active' ? 'border-emerald-400/40 bg-emerald-500/10 text-emerald-200' : 'border-slate-600 bg-slate-800 text-slate-300'}`}>{currentWarHeader?.status ?? 'No war'}</span>
             </div>
@@ -608,12 +608,12 @@ export const GuildBoardPage = (): React.JSX.Element => {
             const boardRank = guilds.findIndex((candidate) => candidate.id === guild.id) + 1;
             const isOwnGuild = guild.id === myGuild?.id;
             return (
-            <div key={guild.id} className={`flex items-center justify-between gap-3 rounded-xl border p-4 ${isOwnGuild ? 'border-gold/45 bg-gold/5' : 'border-slate-700 bg-slate-800/80'}`}>
+            <div key={guild.id} className={`flex min-w-0 flex-wrap items-center justify-between gap-3 rounded-xl border p-4 ${isOwnGuild ? 'border-gold/45 bg-gold/5' : 'border-slate-700 bg-slate-800/80'}`}>
               <div className="flex min-w-0 items-center gap-3">
                 <span className="text-lg font-bold text-yellow-400">#{boardRank}</span>
                 <div className="min-w-0">
-                  <p className="truncate font-bold text-white">{guild.name} <span className="font-mono text-xs text-blue-400">[{guild.tag}]</span></p>
-                  <p className="text-xs text-slate-400">{guild.member_count} members · {guild.total_contribution.toLocaleString()} PTS contribution{isOwnGuild ? ' · your Guild' : ''}</p>
+                  <p className="break-words font-bold text-white [overflow-wrap:anywhere]">{guild.name} <span className="font-mono text-xs text-blue-400">[{guild.tag}]</span></p>
+                  <p className="break-words text-xs text-slate-400 [overflow-wrap:anywhere]">{guild.member_count} members · {guild.total_contribution.toLocaleString()} PTS contribution{isOwnGuild ? ' · your Guild' : ''}</p>
                 </div>
               </div>
                {!myGuild && <Button variant="secondary" size="sm" disabled={isSubmitting || !canAct} onClick={() => void handleJoin(guild)}>Join</Button>}
@@ -654,14 +654,14 @@ export const GuildBoardPage = (): React.JSX.Element => {
       <Card variant="gradient" padding="lg">
         <CardContent className="relative overflow-hidden">
           <div className="absolute -right-6 -top-6 rounded-full border border-gold/15 p-8" aria-hidden="true" /><div className="absolute -right-1 top-1 rounded-full border border-blue-400/15 p-5" aria-hidden="true" />
-          <div className="relative flex items-center gap-3"><div className="rounded-xl border border-gold/35 bg-gold/5 p-2"><Swords className="h-6 w-6 text-gold" aria-hidden="true" /></div><div><p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-gold">Weekly competition</p><h3 className="mt-1 font-semibold text-white">Guild War</h3><p className="mt-1 text-xs leading-5 text-slate-300">Follow standings, the prize pool, and your team’s next objective in one place.</p></div></div>
+          <div className="relative flex min-w-0 items-center gap-3"><div className="shrink-0 rounded-xl border border-gold/35 bg-gold/5 p-2"><Swords className="h-6 w-6 text-gold" aria-hidden="true" /></div><div className="min-w-0"><p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-gold">Weekly competition</p><h3 className="mt-1 font-semibold text-white">Guild War</h3><p className="mt-1 text-xs leading-5 text-slate-300">Follow standings, the prize pool, and your team’s next objective in one place.</p></div></div>
         </CardContent>
       </Card>
       {currentWarHeader && (
         <Card variant="default" padding="lg">
           <CardContent>
-            <div className="flex items-center justify-between gap-3"><div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-gold">War readiness</p><h4 className="mt-1 font-semibold text-white">{currentWarHeader.status === 'active' ? 'Current War command brief' : 'Scheduled War command brief'}</h4></div><span className="rounded-full border border-blue-400/35 bg-blue-500/10 px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-blue-100">{currentWarHeader.status}</span></div>
-            <dl className="mt-4 grid grid-cols-3 gap-2 text-xs"><div className="rounded-lg border border-slate-700/70 bg-slate-900/50 p-2"><dt className="text-slate-400">Window</dt><dd className="mt-1 font-semibold text-white">{formatDate(currentWarHeader.week_start)} – {formatDate(currentWarHeader.week_end)}</dd></div><div className="rounded-lg border border-slate-700/70 bg-slate-900/50 p-2"><dt className="text-slate-400">Prize pool</dt><dd className="mt-1 font-semibold text-gold">{currentWarHeader.prize_pool_tokens.toLocaleString()} PAXI</dd></div><div className="rounded-lg border border-slate-700/70 bg-slate-900/50 p-2"><dt className="text-slate-400">Your team</dt><dd className="mt-1 font-semibold text-blue-100">{myCurrentWarStanding ? `#${myCurrentWarStanding.rank ?? '—'} · ${myCurrentWarStanding.score_points.toLocaleString()} PTS` : myGuild ? 'Not ranked yet' : 'Join a Guild'}</dd></div></dl>
+            <div className="flex min-w-0 flex-wrap items-start justify-between gap-3"><div className="min-w-0"><p className="text-xs font-semibold uppercase tracking-[0.16em] text-gold">War readiness</p><h4 className="mt-1 font-semibold text-white">{currentWarHeader.status === 'active' ? 'Current War command brief' : 'Scheduled War command brief'}</h4></div><span className="rounded-full border border-blue-400/35 bg-blue-500/10 px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-blue-100">{currentWarHeader.status}</span></div>
+            <dl className="mt-4 grid grid-cols-1 gap-2 text-xs sm:grid-cols-3"><div className="rounded-lg border border-slate-700/70 bg-slate-900/50 p-2"><dt className="text-slate-400">Window</dt><dd className="mt-1 break-words font-semibold text-white [overflow-wrap:anywhere]">{formatDate(currentWarHeader.week_start)} – {formatDate(currentWarHeader.week_end)}</dd></div><div className="rounded-lg border border-slate-700/70 bg-slate-900/50 p-2"><dt className="text-slate-400">Prize pool</dt><dd className="mt-1 font-semibold text-gold">{currentWarHeader.prize_pool_tokens.toLocaleString()} PAXI</dd></div><div className="rounded-lg border border-slate-700/70 bg-slate-900/50 p-2"><dt className="text-slate-400">Your team</dt><dd className="mt-1 font-semibold text-blue-100">{myCurrentWarStanding ? `#${myCurrentWarStanding.rank ?? '—'} · ${myCurrentWarStanding.score_points.toLocaleString()} PTS` : myGuild ? 'Not ranked yet' : 'Join a Guild'}</dd></div></dl>
           </CardContent>
         </Card>
       )}
@@ -672,17 +672,17 @@ export const GuildBoardPage = (): React.JSX.Element => {
         if (!header) return null;
         return (
           <div key={header.id} className="space-y-3 rounded-xl border border-slate-700 bg-slate-800/80 p-4">
-            <div className="flex items-center justify-between gap-3">
-              <div>
-                <p className="font-semibold text-white">{formatDate(header.week_start)} – {formatDate(header.week_end)}</p>
+            <div className="flex min-w-0 flex-wrap items-start justify-between gap-3">
+              <div className="min-w-0">
+                <p className="break-words font-semibold text-white [overflow-wrap:anywhere]">{formatDate(header.week_start)} – {formatDate(header.week_end)}</p>
                 <p className="text-xs text-slate-400">{header.status} · {header.prize_pool_tokens} PAXI prize pool</p>
               </div>
               <span className="text-xs uppercase tracking-wider text-gold">Weekly</span>
             </div>
             {war.filter((standing) => standing.guild_id).map((standing) => (
-              <div key={`${standing.id}-${standing.guild_id}`} className={`flex items-center justify-between border-t pt-3 text-sm ${standing.guild_id === myGuild?.id ? 'border-gold/35 bg-gold/5 px-2 text-gold' : 'border-slate-700/70'}`}>
-                <span className="text-slate-200">#{standing.rank ?? '—'} {standing.guild_name} <span className="font-mono text-xs text-blue-400">[{standing.guild_tag}]</span></span>
-                <span className="text-slate-400">{standing.score_points.toLocaleString()} PTS</span>
+              <div key={`${standing.id}-${standing.guild_id}`} className={`flex min-w-0 flex-wrap items-center justify-between gap-2 border-t pt-3 text-sm ${standing.guild_id === myGuild?.id ? 'border-gold/35 bg-gold/5 px-2 text-gold' : 'border-slate-700/70'}`}>
+                <span className="min-w-0 break-words text-slate-200 [overflow-wrap:anywhere]">#{standing.rank ?? '—'} {standing.guild_name} <span className="font-mono text-xs text-blue-400">[{standing.guild_tag}]</span></span>
+                <span className="shrink-0 text-slate-400">{standing.score_points.toLocaleString()} PTS</span>
               </div>
             ))}
           </div>
@@ -698,14 +698,14 @@ export const GuildBoardPage = (): React.JSX.Element => {
       ) : (
         <Card variant="default" padding="lg">
           <CardContent>
-            <div className="mb-4 flex items-center justify-between gap-3 rounded-xl border border-slate-700/70 bg-slate-950/35 p-3">
+            <div className="mb-4 flex min-w-0 flex-col gap-3 rounded-xl border border-slate-700/70 bg-slate-950/35 p-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex min-w-0 items-center gap-2.5">
                 <div className="rounded-lg border border-blue-400/30 bg-blue-500/10 p-1.5"><MessageCircle className="h-4 w-4 text-blue-100" aria-hidden="true" /></div>
-                <div className="min-w-0"><p className="truncate font-semibold text-white">{myGuild.name} <span className="font-mono text-xs text-blue-400">[{myGuild.tag}]</span></p><p className="mt-0.5 text-[10px] font-semibold uppercase tracking-[0.13em] text-slate-400">Member channel · {myGuild.my_role} access</p></div>
+                <div className="min-w-0"><p className="break-words font-semibold text-white [overflow-wrap:anywhere]">{myGuild.name} <span className="font-mono text-xs text-blue-400">[{myGuild.tag}]</span></p><p className="mt-0.5 text-[10px] font-semibold uppercase tracking-[0.13em] text-slate-400">Member channel · {myGuild.my_role} access</p></div>
               </div>
-              <div className="flex items-center gap-2">
-                <Button variant="secondary" size="sm" disabled={isSubmitting || !canUseRoom || myGuild.my_role === 'leader'} onClick={() => void handleLeave()}>Leave</Button>
-                <Button variant="secondary" size="sm" disabled={isSubmitting || !canUseRoom || unreadCount === 0} onClick={() => void markChatRead()}>Read</Button>
+              <div className="grid w-full grid-cols-2 gap-2 sm:w-auto sm:flex sm:shrink-0">
+                <Button variant="secondary" size="sm" fullWidth disabled={isSubmitting || !canUseRoom || myGuild.my_role === 'leader'} onClick={() => void handleLeave()}>Leave</Button>
+                <Button variant="secondary" size="sm" fullWidth disabled={isSubmitting || !canUseRoom || unreadCount === 0} onClick={() => void markChatRead()}>Read</Button>
               </div>
             </div>
             {myGuild.my_role === 'leader' && <p className="mb-3 text-xs text-slate-400">Leaders cannot leave. Leadership transfer is not available in this app.</p>}
@@ -721,12 +721,12 @@ export const GuildBoardPage = (): React.JSX.Element => {
                   <Fragment key={message.id}>
                     {showDateSeparator && <div className="py-1 text-center text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500">{formatChatDateLabel(message.created_at)}</div>}
                     <div className={`rounded-lg border px-3 py-2 ${isMuted ? 'border-amber-500/40 bg-amber-950/20' : 'border-slate-700/70 bg-slate-800'}`}>
-                      <div className="flex items-center justify-between gap-2">
+                      <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
                         <div className="flex min-w-0 items-center gap-2"><GuildIdentityAvatar displayName={message.display_name} photoUrl={message.photo_url} cosmetic={equippedAvatars.get(message.user_id)} /><div className="min-w-0"><p className="truncate text-xs font-semibold text-slate-200">{message.display_name}</p>{isMuted && <span className="mt-1 inline-flex shrink-0 items-center gap-1 rounded-full border border-amber-500/50 bg-amber-500/10 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-amber-200" title={`Muted until ${new Date(mutedUntil!).toLocaleString()}`} aria-label={`Muted until ${new Date(mutedUntil!).toLocaleString()}`}><VolumeX aria-hidden="true" className="h-2.5 w-2.5" />Muted</span>}</div></div>
                         <GuildChatRoleBadge role={message.role} />
                       </div>
                       <p className="mt-1 whitespace-pre-wrap break-words text-sm text-slate-100">{message.body}</p>
-                      <div className="mt-2 flex items-center justify-between gap-2">
+                      <div className="mt-2 flex min-w-0 flex-wrap items-center justify-between gap-2">
                         <p className="text-[10px] text-slate-500" title={new Date(message.created_at).toLocaleString()}>{formatChatTime(message.created_at)}</p>
                          {['leader', 'officer'].includes(myGuild.my_role) && <button type="button" className="text-[10px] text-slate-400 underline hover:text-red-200" disabled={isSubmitting || !canUseRoom} onClick={() => void handleModeration('delete', message.id)}>Remove</button>}
                       </div>

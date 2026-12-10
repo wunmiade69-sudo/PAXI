@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
+import * as Dialog from '@radix-ui/react-dialog';
 // PAXI Vault Collection: premium SVG reward containers over the authenticated,
 // server-authoritative mystery-box inventory and opening flow.
 import { useNavigate } from 'react-router-dom';
@@ -43,7 +44,7 @@ const rarityConfig: Record<BoxRarity, {
     glowColor: 'shadow-slate-500/30',
     icon: '🎁',
     label: 'Silver Box',
-    description: 'A stronger live-pool reward reveal with verified balance sync',
+    description: 'Rewards selected from the active Silver-tier pool',
   },
   gold: {
     color: 'from-yellow-500 to-yellow-700',
@@ -51,7 +52,7 @@ const rarityConfig: Record<BoxRarity, {
     glowColor: 'shadow-yellow-600/30',
     icon: '✨',
     label: 'Gold Box',
-    description: 'Premium live-pool rewards, including possible currency drops',
+    description: 'Rewards selected from the active Gold-tier pool',
   },
   diamond: {
     color: 'from-cyan-400 to-blue-600',
@@ -59,7 +60,7 @@ const rarityConfig: Record<BoxRarity, {
     glowColor: 'shadow-cyan-500/30',
     icon: '💎',
     label: 'Diamond Box',
-    description: 'Legendary live-pool rewards with key protection',
+    description: 'Rewards selected from the active Diamond-tier pool',
   },
 };
 
@@ -204,25 +205,25 @@ export const MysteryBoxPage: React.FC = () => {
   const [rewardSyncPending, setRewardSyncPending] = useState(false);
   const [showReward, setShowReward] = useState<{ box: UserMysteryBox; reward: MysteryBoxReward } | null>(null);
   const [openError, setOpenError] = useState<{ boxId: string; message: string } | null>(null);
-  const openingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  useEffect(() => () => {
-    if (openingTimerRef.current) clearTimeout(openingTimerRef.current);
-  }, []);
-
-  const loadBoxes = useCallback(async () => {
-    setIsLoading(true);
-    setLoadError(false);
+  const loadBoxes = useCallback(async ({ silent = false }: { silent?: boolean } = {}) => {
+    // A background reconciliation after an opened drop must not replace the
+    // screen and unmount the confirmed reward dialog.
+    if (!silent) {
+      setIsLoading(true);
+      setLoadError(false);
+    }
     try {
       const userBoxes = await MysteryBoxService.getUserBoxes();
       setBoxes(userBoxes);
+      setLoadError(false);
       return true;
     } catch (err) {
       console.error('Failed to load mystery boxes:', err);
-      setLoadError(true);
+      if (!silent) setLoadError(true);
       return false;
     } finally {
-      setIsLoading(false);
+      if (!silent) setIsLoading(false);
     }
   }, []);
 
@@ -232,7 +233,7 @@ export const MysteryBoxPage: React.FC = () => {
   }, [loadBoxes]);
 
   const handleOpenBox = useCallback(async (box: UserMysteryBox) => {
-    if (openingId || box.quantity <= 0 || box.requiresKey && !box.hasKey) {
+    if (openingId || box.quantity <= 0 || (box.requiresKey && !box.hasKey)) {
       haptics.impact('heavy');
       return;
     }
@@ -242,44 +243,39 @@ export const MysteryBoxPage: React.FC = () => {
     setRewardSyncPending(false);
     setOpeningId(box.id);
 
-    // Keep the reveal deliberate while the backend remains authoritative.
-    const openDuration = 1800;
+    // Start the authoritative server action immediately. The short visual
+    // reveal runs concurrently and never determines the reward outcome.
+    const openingRequest = MysteryBoxService.openBox(box.boxItemId);
+    const minimumReveal = new Promise<void>((resolve) => window.setTimeout(resolve, 950));
 
-    openingTimerRef.current = setTimeout(async () => {
-      try {
-        // Call the backend to open the box
-        const result = await MysteryBoxService.openBox(box.boxItemId);
-
-        if ('error' in result) {
-          const message = getUserFacingError(result.error, 'This box could not be opened. Please try again.');
-          console.error('Failed to open box:', result.error);
-          setOpenError({ boxId: box.id, message });
-          haptics.impact('heavy');
-        } else {
-          // Success!
-          haptics.notification('success');
-          setShowReward({
-            box,
-            reward: {
-              ...result.reward,
-              label: result.rewardLabel || result.reward.label,
-            },
-          });
-          // An opening is already committed. A failed refresh must not turn
-          // the confirmed reward into a retryable opening failure.
-          const [walletResult, boxesResult] = await Promise.allSettled([refreshBootstrap(), loadBoxes()]);
-          setRewardSyncPending(walletResult.status === 'rejected' || boxesResult.status === 'rejected' || !boxesResult.value);
-        }
-      } catch (err) {
-        const message = getUserFacingError(err, 'This box could not be opened. Check your connection and try again.');
-        console.error('Error opening box:', err);
+    try {
+      const [result] = await Promise.all([openingRequest, minimumReveal]);
+      if ('error' in result) {
+        const message = getUserFacingError(result.error, 'This box could not be opened. Please try again.');
+        console.error('Failed to open box:', result.error);
         setOpenError({ boxId: box.id, message });
         haptics.impact('heavy');
-      } finally {
-        openingTimerRef.current = null;
-        setOpeningId(null);
+        return;
       }
-    }, openDuration);
+
+      // Only a successful server response can open the reward reveal.
+      haptics.notification('success');
+      setShowReward({
+        box,
+        reward: { ...result.reward, label: result.rewardLabel || result.reward.label },
+      });
+
+      // The opening is committed. Refresh failures must not invite a duplicate open.
+      const [walletResult, boxesResult] = await Promise.allSettled([refreshBootstrap(), loadBoxes({ silent: true })]);
+      setRewardSyncPending(walletResult.status === 'rejected' || boxesResult.status === 'rejected' || !boxesResult.value);
+    } catch (err) {
+      const message = getUserFacingError(err, 'This box could not be opened. Check your connection and try again.');
+      console.error('Error opening box:', err);
+      setOpenError({ boxId: box.id, message });
+      haptics.impact('heavy');
+    } finally {
+      setOpeningId(null);
+    }
   }, [openingId, loadBoxes, refreshBootstrap]);
 
   const handleCloseReward = () => {
@@ -321,8 +317,7 @@ export const MysteryBoxPage: React.FC = () => {
               <div>
                 <h3 className="font-semibold text-white">How It Works</h3>
                 <p className="text-sm text-slate-300 mt-1">
-                  Open mystery boxes to discover rewards! Each rarity tier offers different rewards.
-                  Higher rarity boxes have better rewards but some require keys.
+                  Open mystery boxes to discover rewards! Each tier draws from its own configured reward pool. Some tiers require a key to open.
                 </p>
               </div>
             </div>
@@ -377,11 +372,8 @@ export const MysteryBoxPage: React.FC = () => {
                   <Card variant="default" padding="lg" className="text-center">
                     <CardContent>
                       <BoxGlyph rarity="bronze" className="mx-auto mb-3 h-20 w-24 opacity-80" />
-                      <p className="mb-2 text-slate-400">No mystery boxes yet</p>
-                      <p className="mb-2 text-xs text-amber-200/80">Insufficient Mystery Box balance to open one.</p>
-                      <p className="text-xs text-slate-500">
-                        Complete tasks, mine coins, or refer friends to earn mystery boxes!
-                      </p>
+                      <p className="mb-2 text-slate-200">{boxes.length > 0 ? 'No unopened boxes right now' : 'No mystery boxes available'}</p>
+                      <p className="text-xs leading-5 text-slate-500">{boxes.length > 0 ? 'All boxes assigned to your account have been opened. Your confirmed drops remain in the history below.' : 'New boxes assigned to your PAXI account will appear here.'}</p>
                     </CardContent>
                   </Card>
                 )}
@@ -416,36 +408,52 @@ export const MysteryBoxPage: React.FC = () => {
         )}
       </main>
 
-      {/* Reward Popup Modal */}
-      {showReward && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-md" onClick={handleCloseReward}>
-          <div className="relative w-full max-w-sm overflow-hidden rounded-3xl border border-gold/50 bg-gradient-to-b from-slate-800 to-slate-950 p-6 shadow-2xl shadow-gold/20" onClick={(e) => e.stopPropagation()}>
-            <div className="absolute -right-12 -top-12 h-32 w-32 rounded-full bg-gold/15 blur-3xl" />
-            <div className="relative space-y-5 text-center">
-              <div className="mx-auto flex h-24 w-28 items-center justify-center rounded-3xl border border-gold/40 bg-gold/10 shadow-lg shadow-gold/20">
-                <BoxGlyph rarity={showReward.box.rarity} className="h-20 w-24" />
-              </div>
-              <div>
-                <p className="text-[10px] font-semibold uppercase tracking-[0.3em] text-gold">You got a prize</p>
-                <h3 className="mt-2 text-2xl font-bold text-white">A rare find</h3>
-              </div>
-              <div className="rounded-2xl border border-emerald-400/30 bg-emerald-400/10 px-4 py-5">
-                <p className="text-xs uppercase tracking-wider text-slate-400">Your prize</p>
-                <p className="mt-2 text-3xl font-bold text-emerald-300">{showReward.reward.label}</p>
-                <div className="mt-3 flex flex-wrap justify-center gap-2 text-xs text-slate-300">
-                  {showReward.reward.amount > 0 && <span className="rounded-full bg-emerald-400/10 px-2.5 py-1">+{showReward.reward.amount} {showReward.reward.currencyType?.toUpperCase() ?? ''}</span>}
-                  {showReward.reward.itemQuantity > 0 && <span className="rounded-full bg-gold/10 px-2.5 py-1">+{showReward.reward.itemQuantity} item</span>}
-                  {showReward.reward.xpAmount > 0 && <span className="rounded-full bg-cyan-400/10 px-2.5 py-1">+{showReward.reward.xpAmount} XP</span>}
-                  {showReward.reward.bonusLuckyDrawTickets > 0 && <span className="rounded-full bg-violet-400/10 px-2.5 py-1">+{showReward.reward.bonusLuckyDrawTickets} tickets</span>}
-                </div>
-                <p className="mt-3 text-xs text-slate-400">From {rarityConfig[showReward.box.rarity].label}</p>
-              </div>
-              <p role="status" className="text-xs leading-5 text-slate-400">{rewardSyncPending ? 'Opening confirmed. Your account is still refreshing; do not open another box to refresh this reward.' : 'The server confirmed this reward. Your account has been refreshed.'}</p>
-              <Button variant="primary" size="md" fullWidth onClick={handleCloseReward}>Continue</Button>
+      {/* Reward result is shown only after the server has settled the opening. */}
+      <Dialog.Root open={Boolean(showReward)} onOpenChange={(open) => { if (!open) handleCloseReward(); }}>
+        <Dialog.Portal>
+          <Dialog.Overlay className="paxi-prize-overlay fixed inset-0 z-[80] bg-ink/85 backdrop-blur-sm" />
+          <Dialog.Content className="paxi-drop-reveal fixed left-1/2 top-1/2 z-[81] max-h-[82dvh] w-[calc(100%_-_2rem)] max-w-sm -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-3xl border border-gold/40 bg-gradient-to-b from-[#242038] to-[#11101f] p-5 text-center text-paper shadow-[0_24px_100px_rgba(0,0,0,0.62)] focus:outline-none sm:p-6">
+            <div className="pointer-events-none absolute inset-x-0 top-4 h-32 overflow-hidden" aria-hidden="true">
+              {Array.from({ length: 10 }, (_, index) => (
+                <span key={index} className="paxi-prize-confetti" style={{
+                  '--piece-x': `${(index % 2 ? 1 : -1) * (20 + Math.floor(index / 2) * 17)}px`,
+                  '--piece-turn': `${index * 47}deg`,
+                  animationDelay: `${index * 24}ms`,
+                  backgroundColor: index % 3 === 0 ? 'var(--color-violet)' : 'var(--color-gold)',
+                } as React.CSSProperties} />
+              ))}
             </div>
-          </div>
-        </div>
-      )}
+            {showReward && (
+              <div className="relative space-y-4">
+                <div className="paxi-drop-emblem mx-auto flex h-24 w-28 items-center justify-center rounded-3xl border border-gold/35 bg-gold/10 shadow-[0_0_34px_rgba(242,184,75,.12)]">
+                  <BoxGlyph rarity={showReward.box.rarity} className="h-20 w-24" />
+                </div>
+                <div>
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-success">Reward drop confirmed</p>
+                  <Dialog.Title className="mt-2 break-words font-display text-xl font-semibold text-paper">{showReward.reward.label}</Dialog.Title>
+                  <Dialog.Description className="mt-1 text-xs leading-5 text-mist">The PAXI reward service confirmed this drop.</Dialog.Description>
+                </div>
+                <div className="rounded-2xl border border-success/25 bg-success/5 px-4 py-4">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-mist">Reward details</p>
+                  <div className="mt-3 flex flex-wrap justify-center gap-2 text-xs font-semibold text-paper">
+                    {showReward.reward.amount > 0 && <span className="rounded-full border border-success/20 bg-success/10 px-3 py-1.5">+{showReward.reward.amount} {showReward.reward.currencyType?.toUpperCase() ?? ''}</span>}
+                    {showReward.reward.itemQuantity > 0 && <span className="rounded-full border border-gold/20 bg-gold/10 px-3 py-1.5">+{showReward.reward.itemQuantity} item(s)</span>}
+                    {showReward.reward.xpAmount > 0 && <span className="rounded-full border border-cyan-300/20 bg-cyan-300/10 px-3 py-1.5">+{showReward.reward.xpAmount} XP</span>}
+                    {showReward.reward.bonusLuckyDrawTickets > 0 && <span className="rounded-full border border-violet/20 bg-violet/10 px-3 py-1.5">+{showReward.reward.bonusLuckyDrawTickets} ticket(s)</span>}
+                  </div>
+                  <p className="mt-3 text-[11px] text-mist">{rarityConfig[showReward.box.rarity].label}</p>
+                </div>
+                <p role="status" className="text-xs leading-5 text-mist">
+                  {rewardSyncPending
+                    ? 'The drop is confirmed. Your balance or inventory is still syncing; do not open another box to refresh it.'
+                    : 'Added to your PAXI in-app account. This is not an on-chain token transfer.'}
+                </p>
+                <Dialog.Close asChild><Button variant="primary" size="md" fullWidth>Continue</Button></Dialog.Close>
+              </div>
+            )}
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog.Root>
     </div>
   );
 };

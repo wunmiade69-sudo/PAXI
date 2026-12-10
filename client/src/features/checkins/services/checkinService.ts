@@ -35,7 +35,7 @@ function mapCheckinRow(row: UserCheckinRow): UserCheckin {
 }
 
 const CHECKIN_COLUMNS =
-  'id, user_id, checkin_date, streak_count, reward_config_id, claimed_at';
+  'id, user_id, checkin_date, streak_count, reward_config_id, claimed_at, reward:reward_config_id(label, amount, currency_type)';
 
 /** Today's (UTC) check-in, or null if the user hasn't claimed one yet. */
 export async function getTodayCheckin(): Promise<UserCheckin | null> {

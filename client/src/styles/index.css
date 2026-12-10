@@ -241,3 +241,64 @@ body {
   .paxi-prize-overlay[data-state="open"] { animation: none; }
   .paxi-prize-confetti { display: none; }
 }
+
+/* Daily check-in: quiet motion that reinforces progress without obscuring rewards. */
+@keyframes paxi-checkin-breathe {
+  0%, 100% { opacity: .55; transform: scale(.96); }
+  50% { opacity: .9; transform: scale(1.04); }
+}
+@keyframes paxi-checkin-ring-glow {
+  0%, 100% { filter: drop-shadow(0 0 2px rgba(242,184,75,.22)); }
+  50% { filter: drop-shadow(0 0 6px rgba(242,184,75,.4)); }
+}
+@keyframes paxi-checkin-fill-in {
+  from { width: 0; }
+}
+.paxi-checkin-glow { animation: paxi-checkin-breathe 3.8s ease-in-out infinite; }
+.paxi-checkin-ring { animation: paxi-checkin-ring-glow 3.2s ease-in-out infinite; }
+.paxi-checkin-cycle-fill { animation: paxi-checkin-fill-in 650ms cubic-bezier(.2,.8,.2,1) both; }
+.paxi-checkin-card { overflow-wrap: anywhere; }
+
+/* Reward drops use a short confirmation entrance, not a simulated outcome. */
+@keyframes paxi-drop-emblem-enter {
+  0% { opacity: 0; transform: translateY(8px) scale(.86); }
+  75% { opacity: 1; transform: translateY(-2px) scale(1.035); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+.paxi-drop-reveal[data-state="open"] .paxi-drop-emblem { animation: paxi-drop-emblem-enter 520ms cubic-bezier(.16,1,.3,1) both; }
+
+/* Long invite names and server labels should wrap rather than force card width. */
+.paxi-referral-progress-card { min-width: 0; overflow-wrap: anywhere; }
+.paxi-referral-progress-fill { transition: width 650ms cubic-bezier(.2,.8,.2,1); }
+
+@media (prefers-reduced-motion: reduce) {
+  .paxi-checkin-glow,
+  .paxi-checkin-ring,
+  .paxi-checkin-cycle-fill { animation: none; }
+  .paxi-drop-reveal[data-state="open"] .paxi-drop-emblem { animation: none; }
+  .paxi-referral-progress-fill { transition: none; }
+}
+
+/* Achievement stage indicators animate only the measured server progress. */
+.paxi-achievement-progress {
+  appearance: none;
+  border: 0;
+  background: rgb(15 13 27 / .95);
+  color: var(--paxi-gold);
+}
+.paxi-achievement-progress::-webkit-progress-bar {
+  border-radius: 999px;
+  background: rgb(15 13 27 / .95);
+}
+.paxi-achievement-progress::-webkit-progress-value {
+  border-radius: 999px;
+  background: var(--paxi-gold);
+  transition: width 650ms cubic-bezier(.2,.8,.2,1);
+}
+.paxi-achievement-progress::-moz-progress-bar {
+  border-radius: 999px;
+  background: var(--paxi-gold);
+}
+@media (prefers-reduced-motion: reduce) {
+  .paxi-achievement-progress::-webkit-progress-value { transition: none; }
+}

@@ -1,4 +1,5 @@
 import { useState, type JSX } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { useAchievementBoard, useClaimAchievement } from '../hooks/useAchievements';
 import type { AchievementWithProgress } from '../types/achievement.types';
@@ -7,6 +8,8 @@ import { haptics } from '@/lib/telegram/telegramClient';
 import { useAuthStore } from '@stores/authStore';
 import { buildStageCards, isStageCode, STAGE_TRACKS } from '../stageCatalogue';
 import { StageAchievementCard } from '../components/StageAchievementCard';
+import { ReferralProgressBoard } from '@/features/referrals/components/ReferralProgressBoard';
+import { getMyReferrals } from '@/features/referrals/services/referralService';
 
 function AchievementRow({ achievement }: { achievement: AchievementWithProgress }): JSX.Element {
   const claimAchievement = useClaimAchievement();
@@ -66,6 +69,16 @@ export function AchievementsPage(): JSX.Element {
   const ownerId = useAuthStore(state => state.bootstrap?.profile.id);
   const { data, isLoading, isError, isFetching, refetch } = useAchievementBoard();
   const [filter, setFilter] = useState<'all' | 'earned' | 'next'>('all');
+  const referralProgress = useQuery({
+    queryKey: ['referrals', ownerId, 'onboarding-progress'],
+    queryFn: getMyReferrals,
+    enabled: Boolean(ownerId),
+    staleTime: 15_000,
+    refetchInterval: 30_000,
+    refetchIntervalInBackground: false,
+    refetchOnWindowFocus: true,
+    refetchOnReconnect: true,
+  });
   const stages = buildStageCards(data?.achievements ?? [], ownerId ?? '');
   const earned = stages.filter(stage => stage.state === 'earned' || stage.state === 'collected');
   const legacy = data?.achievements.filter(achievement => !isStageCode(achievement.code)) ?? [];
@@ -85,6 +98,30 @@ export function AchievementsPage(): JSX.Element {
           <Link to="/level" className="inline-flex min-h-11 items-center text-sm font-semibold text-paper">Level progress →</Link>
         </div>
       </header>
+
+      {ownerId && (
+        <section className="space-y-3 rounded-2xl border border-white/8 bg-surface/55 p-4" aria-labelledby="achievement-referrals-title">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-gold">Referral milestones</p>
+              <h2 id="achievement-referrals-title" className="mt-1 text-base font-semibold text-paper">Invite onboarding progress</h2>
+              <p className="mt-1 text-xs leading-5 text-mist">Every invite needs one daily check-in and one mining claim. The steps below update from server-confirmed activity.</p>
+            </div>
+            <Link to="/referral" className="inline-flex min-h-11 shrink-0 items-center text-xs font-semibold text-gold">Open referrals →</Link>
+          </div>
+          {referralProgress.isLoading ? (
+            <SkeletonLoader count={2} variant="card" height="h-24" />
+          ) : referralProgress.isError ? (
+            <div className="rounded-xl border border-danger/25 bg-danger/5 p-3 text-xs text-mist" role="alert">
+              <p>Referral activity could not be loaded. It has not been counted as zero.</p>
+              <button type="button" onClick={() => void referralProgress.refetch()} className="mt-2 inline-flex min-h-10 items-center font-semibold text-gold">Retry referral progress</button>
+            </div>
+          ) : (
+            <ReferralProgressBoard referrals={referralProgress.data ?? []} maxItems={3} />
+          )}
+          {referralProgress.isFetching && !referralProgress.isLoading && <p role="status" className="text-[10px] text-mist">Refreshing referral activity…</p>}
+        </section>
+      )}
 
       <section>
         {!ownerId ? <EmptyState title="Sign in to view achievements" description="Your board belongs to your PAXI account." icon="🏅" /> : isLoading ? (

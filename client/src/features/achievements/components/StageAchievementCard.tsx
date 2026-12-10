@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import type { StageCardModel } from '../stageCatalogue';
 import { formatMilestone } from '../stageCatalogue';
 import { useCollectStageBadge } from '../hooks/useAchievements';
@@ -13,10 +14,10 @@ export function StageAchievementCard({ stage }: { stage: StageCardModel }) {
   const earned = stage.state === 'earned' || stage.state === 'collected';
   const preview = stage.state === 'preview' || stage.state === 'mismatch';
   return (
-    <li className={`flex min-w-0 flex-col rounded-2xl border p-4 ${earned ? 'border-gold/35 bg-gold/5' : 'border-paper/10 bg-surface'}`}>
+    <li className={`flex min-w-0 flex-col rounded-2xl border p-4 motion-safe:transition-[border-color,background-color,transform] motion-safe:duration-300 ${earned ? 'border-gold/35 bg-gold/5' : 'border-paper/10 bg-surface'}`}>
       <div className="flex items-center gap-3">
         <img src={stage.image} alt="" aria-hidden="true" width={72} height={80} loading="lazy"
-          className={`h-20 w-[72px] shrink-0 object-contain ${earned ? '' : 'grayscale opacity-60'}`} />
+          className={`h-20 w-[72px] shrink-0 object-contain motion-safe:transition-all motion-safe:duration-300 ${earned ? '' : 'grayscale opacity-60'}`} />
         <div className="min-w-0">
           <p className="text-xs text-mist">Stage {stage.stage} · {stage.tier}</p>
           <h3 className="mt-1 text-base font-semibold text-paper">{formatMilestone(stage.threshold)} {stage.unit}</h3>
@@ -26,7 +27,7 @@ export function StageAchievementCard({ stage }: { stage: StageCardModel }) {
       <p className="mt-3 text-xs text-mist">Recognition badge · no monetary reward</p>
       {!preview && <>
         <p className="mb-2 mt-3 text-sm tabular-nums text-paper">{formatMilestone(stage.value)} / {formatMilestone(stage.threshold)} {stage.unit}</p>
-        <progress className="h-2 w-full overflow-hidden rounded-full accent-gold" max={100} value={stage.percent}
+        <progress className="paxi-achievement-progress h-2 w-full overflow-hidden rounded-full" max={100} value={stage.percent}
           aria-label={`${stage.trackTitle}, stage ${stage.stage} progress`}
           aria-valuetext={`${formatMilestone(stage.value)} of ${formatMilestone(stage.threshold)} ${stage.unit}; ${STATUS[stage.state]}`} />
       </>}
@@ -48,4 +49,3 @@ export function StageAchievementCard({ stage }: { stage: StageCardModel }) {
     </li>
   );
 }
-import { useRef } from 'react';
