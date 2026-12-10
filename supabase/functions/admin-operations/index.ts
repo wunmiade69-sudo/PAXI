@@ -112,6 +112,7 @@ Deno.serve(async (req: Request) => {
       p_user_agent: req.headers.get('user-agent') ?? null,
     });
     if (error) return response({ error: error.message.includes('separation_of_duties') ? 'A different administrator must review this request' : 'Approval could not be executed; refresh and inspect the request', code: 'execution_failed' }, 409);
+    await audit(db, adminId, 'admin.approval.review_note', 'admin_action_approvals', item.id, { decision: 'approve', reason: String(body.reason).trim() }, req);
     return response({ result: data });
   }
   return response({ error: 'Unknown mode', code: 'unknown_mode' }, 400);
