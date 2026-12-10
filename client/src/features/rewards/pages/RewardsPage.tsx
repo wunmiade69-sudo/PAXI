@@ -100,24 +100,24 @@ export const RewardsPage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-ink pb-24">
-      <TopHeader title="🏆 Rewards" showBack onBack={() => navigate('/')} />
+      <TopHeader title="Rewards" showBack onBack={() => navigate('/')} />
 
       <main className="mx-auto max-w-2xl space-y-6 px-4 py-6">
         <Card variant="gradient" padding="lg">
           <CardContent className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
-                <p className="text-sm text-paper/70">Total Points</p>
+                <p className="text-xs font-semibold uppercase tracking-wide text-paper/65">PTS balance</p>
                 <p className="text-3xl font-bold text-gold">
                   {formatBalance(wallet.balancePoints, 0)}
                 </p>
               </div>
               <div>
-                <p className="text-sm text-paper/70">PAXI Earned</p>
+                <p className="text-xs font-semibold uppercase tracking-wide text-paper/65">PAXI rewards</p>
                 <p className="text-xl font-bold tabular-nums text-violet">{formatBalance(wallet.balanceTokens)}</p>
               </div>
               <div>
-                <p className="text-sm text-paper/70">USDT</p>
+                <p className="text-xs font-semibold uppercase tracking-wide text-paper/65">USDT rewards</p>
                 <p className="text-xl font-bold tabular-nums text-success">{formatUsd(wallet.balanceUsdt)}</p>
               </div>
               {vip.isActive && (
@@ -138,21 +138,20 @@ export const RewardsPage: React.FC = () => {
         </Card>
 
         <div>
-          <h3 className="mb-3 font-semibold text-paper">Earn Rewards</h3>
+          <h3 className="mb-3 text-sm font-semibold text-paper">Explore reward activities</h3>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             {earnActions.map((action) => (
               <Link
                 key={action.id}
                 to={action.path}
                 onClick={() => haptics.selection()}
-                className="flex items-center gap-3 rounded-xl border border-gold/10 bg-surface p-3 hover:bg-ink"
+                className="flex min-h-14 items-center gap-3 rounded-xl border border-white/8 bg-surface px-3 py-2.5 transition-colors hover:bg-ink"
               >
-                <span className={`flex h-10 w-10 items-center justify-center rounded-full text-lg ${colorClass[action.color]}`}>
+                <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-base ${colorClass[action.color]}`}>
                   {action.icon}
                 </span>
                 <div>
                   <p className="text-sm font-medium text-paper">{action.label}</p>
-                  <p className="text-xs text-mist">{action.sub}</p>
                 </div>
               </Link>
             ))}
@@ -186,11 +185,11 @@ export const RewardsPage: React.FC = () => {
                 <CardContent className="space-y-4">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="font-semibold text-paper">Reward History</p>
+                      <p className="font-semibold text-paper">Reward activity</p>
                       <p className="text-xs text-mist">
                         {historyUnavailable
                           ? 'Showing your last saved history while we reconnect.'
-                          : 'Your earned rewards appear here.'}
+                          : 'Completed reward credits and their source.'}
                       </p>
                     </div>
                     {historyState.status === 'refreshing' && (
@@ -225,9 +224,9 @@ export const RewardsPage: React.FC = () => {
               <Card variant="default" padding="lg">
                 <CardContent className="space-y-2 text-center">
                   <span className="text-3xl">🎁</span>
-                  <p className="font-semibold text-paper">No Reward History Yet</p>
+                  <p className="font-semibold text-paper">No reward activity yet</p>
                   <p className="text-sm text-mist">
-                    Complete tasks, mine coins, spin the wheel, and open mystery boxes to earn rewards!
+                    Your completed tasks, check-ins, campaigns and other eligible activities will appear here.
                   </p>
                 </CardContent>
               </Card>

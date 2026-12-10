@@ -97,11 +97,6 @@ function TaskRow({ task }: { task: TaskWithProgress }): JSX.Element {
       haptics.notification("error");
     }
   };
-  const openTelegramDestination = () => {
-    if (!task.telegramTarget?.joinUrl) return;
-    recordEngagement("started", "task_link");
-    window.open(task.telegramTarget.joinUrl, "_blank", "noopener,noreferrer");
-  };
   const openSocialTarget = () => {
     if (!task.manualSocialTarget) return;
     recordEngagement("started", "task_link");
@@ -143,14 +138,7 @@ function TaskRow({ task }: { task: TaskWithProgress }): JSX.Element {
                 onClick={joinTelegram}
                 className="w-full min-w-0 whitespace-normal break-words rounded-full border border-paper/20 px-4 py-2 text-center text-xs font-semibold leading-snug text-paper transition-colors hover:border-gold/60 hover:text-gold"
               >
-                Join Telegram
-              </button>
-              <button
-                type="button"
-                onClick={openTelegramDestination}
-                className="w-full min-w-0 whitespace-normal break-words rounded-full border border-gold/40 px-4 py-2 text-center text-xs font-semibold leading-snug text-gold transition-colors hover:border-gold hover:bg-gold/10"
-              >
-                Open task link
+                Open Telegram
               </button>
               <button
                 type="button"

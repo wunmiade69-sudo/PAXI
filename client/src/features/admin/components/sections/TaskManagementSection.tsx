@@ -122,7 +122,7 @@ export default function TaskManagementSection(): JSX.Element {
   );
   const [evidence, setEvidence] = useState<AdminSocialEvidence[]>([]);
   const [analytics, setAnalytics] = useState<AdminTaskAnalytics[]>([]);
-  const [manualEvidenceProviders, setManualEvidenceProviders] = useState<ManualTaskProvider[]>(['x', 'reddit']);
+  const [manualEvidenceProviders, setManualEvidenceProviders] = useState<ManualTaskProvider[]>(['x', 'reddit', 'telegram_bot', 'website', 'linkedin', 'facebook', 'tiktok', 'youtube']);
   const [reviewNotes, setReviewNotes] = useState<Record<string, string>>({});
   const [reviewingEvidenceId, setReviewingEvidenceId] = useState<string | null>(
     null
@@ -157,7 +157,7 @@ export default function TaskManagementSection(): JSX.Element {
       setSeasons(catalogue.seasons.map(({ id, name }) => ({ id, name })));
       setEvidence(pendingEvidence);
       setAnalytics(engagement);
-      setManualEvidenceProviders(catalogue.manualEvidenceProviders ?? ['x', 'reddit']);
+      setManualEvidenceProviders(catalogue.manualEvidenceProviders ?? ['x', 'reddit', 'telegram_bot', 'website', 'linkedin', 'facebook', 'tiktok', 'youtube']);
       setDraft(current =>
         current.seasonId || !catalogue.seasons[0]
           ? current
@@ -537,7 +537,7 @@ export default function TaskManagementSection(): JSX.Element {
               {TASK_TEMPLATES.map((template) => <Button key={template.id} variant="secondary" size="sm" disabled={saving || Boolean(template.provider && !manualEvidenceProviders.includes(template.provider))}
                 onClick={() => setDraft((current) => applyTaskTemplate(current, template.id))}>{template.label}</Button>)}
             </div>
-            {manualEvidenceProviders.length < 8 && <p className="text-xs leading-5 text-mist">Some manual-review providers are prepared but unavailable until the server’s staged schema and manual-review release checks are accepted.</p>}
+            <p className="text-xs leading-5 text-mist">These providers use manual screenshot review. A task is not completed and its reward is not released until an authorized reviewer approves the evidence.</p>
           </div>}
           <div className="rounded-xl border border-gold/15 bg-ink/40 p-3.5 sm:p-4">
             <div className="flex flex-wrap items-start justify-between gap-3">

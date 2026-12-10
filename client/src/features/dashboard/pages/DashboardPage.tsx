@@ -84,18 +84,15 @@ export const DashboardPage: React.FC = () => {
     return (
       <div className="min-h-screen bg-ink pb-24">
         <TopHeader title="Dashboard" showBack={false} />
-        <main className="mx-auto max-w-2xl px-4 py-6">
-          <div className="space-y-6">
-            <SkeletonLoader variant="card" height="h-16" />
-            <SkeletonLoader variant="card" height="h-32" />
-            <SkeletonLoader variant="card" height="h-40" />
-          </div>
+        <main className="mx-auto max-w-2xl space-y-4 px-4 py-6">
+          <SkeletonLoader variant="card" height="h-16" />
+          <SkeletonLoader variant="card" height="h-32" />
+          <SkeletonLoader variant="card" height="h-24" />
         </main>
       </div>
     );
   }
 
-  // Use the correct bootstrap shape: profile, wallet, xp, vip
   const username = bootstrap.profile.firstName
     ? `${bootstrap.profile.firstName}${bootstrap.profile.lastName ? ' ' + bootstrap.profile.lastName : ''}`
     : (bootstrap.profile.telegramUsername || 'Player');
@@ -126,27 +123,17 @@ export const DashboardPage: React.FC = () => {
     <div className="min-h-screen bg-ink pb-24">
       <TopHeader title="Dashboard" showBack={false} />
 
-        <main className="mx-auto max-w-2xl px-4 py-6">
-          <AnnouncementTicker />
-          <ConnectionStatusBanner />
-          <GettingStarted ownerId={bootstrap.profile.id} />
-          <NextMoves key={bootstrap.profile.id} />
-          <StreakRestoreNotice />
-          <DailyCheckinCountdown checkinDate={bootstrap?.checkinToday?.checkinDate} compact />
-          <StreakAchievementBadges compact />
-          <Link to="/achievements" className="mb-5 flex min-h-14 items-center justify-between gap-3 rounded-xl border border-gold/20 bg-gold/5 p-4">
-            <span><span className="block text-sm font-semibold text-paper">Achievement board</span><span className="mt-1 block text-xs text-mist">Task, PTS and mining-session stages</span></span>
-            <span className="text-gold" aria-hidden="true">→</span>
-          </Link>
-          {isLoading ? (
-          <div className="space-y-6">
+      <main className="mx-auto max-w-2xl space-y-4 px-4 py-5">
+        <AnnouncementTicker />
+        <ConnectionStatusBanner />
+        {isLoading ? (
+          <div className="space-y-4">
             <SkeletonLoader variant="card" height="h-16" />
             <SkeletonLoader variant="card" height="h-32" />
-            <SkeletonLoader variant="card" height="h-40" />
+            <SkeletonLoader variant="card" height="h-24" />
           </div>
         ) : (
           <>
-            {/* Greeting header */}
             <UserProfileCard
               username={username}
               level={bootstrap.xp.currentLevel}
@@ -158,55 +145,81 @@ export const DashboardPage: React.FC = () => {
               notificationCount={0}
             />
 
-            {/* Wallet Overview */}
-            <WalletOverviewCard
-              points={balancePoints}
-              usdt={balanceUsdt}
-              paxi={balancePaxi}
-            />
+            <WalletOverviewCard points={balancePoints} usdt={balanceUsdt} paxi={balancePaxi} />
+            <DailyCheckinCountdown checkinDate={bootstrap?.checkinToday?.checkinDate} compact />
 
-            <ManagedPromotionBanner />
+            {isMiningActive && (
+              <MiningStatusCard
+                isActive={isMiningActive}
+                startedAt={miningSession?.startedAt ?? undefined}
+                endsAt={miningSession?.endsAt ?? undefined}
+                earnedAmount={miningEarnedAmount}
+                currencyLabel={miningCurrency}
+                canClaim={Boolean(miningSession && new Date(miningSession.endsAt).getTime() <= Date.now() && !miningSession.claimedAt)}
+                miningRatePerHour={Number.isFinite(miningRatePerHour) ? miningRatePerHour : undefined}
+                vipBoost={1}
+                isClaiming={claimMining.isPending}
+                claimError={claimMining.isError ? getUserFacingError(claimMining.error, 'Your mining reward could not be claimed. Please try again.') : undefined}
+                onClaim={handleClaimMining}
+              />
+            )}
 
-            {/* Booster promo (only shows if admin has a featured booster active) */}
-            <BoosterPromoBanner />
+            <details className="overflow-hidden rounded-xl border border-white/8 bg-surface/65">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3.5 text-sm font-semibold text-paper">
+                <span>Updates & next steps</span>
+                <span className="text-xs font-medium text-mist">Streak · activity · offers</span>
+              </summary>
+              <div className="space-y-3 border-t border-white/8 p-3">
+                <StreakRestoreNotice />
+                <NextMoves key={bootstrap.profile.id} />
+                <ManagedPromotionBanner />
+              </div>
+            </details>
 
-            {/* Secret code redemption */}
-            <SecretCodeInput />
+            <details className="overflow-hidden rounded-xl border border-white/8 bg-surface/65">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3.5 text-sm font-semibold text-paper">
+                <span>Progress & achievements</span>
+                <span className="text-xs font-medium text-mist">Tasks · streaks · XP</span>
+              </summary>
+              <div className="space-y-3 border-t border-white/8 p-3">
+                <DailyProgressCard
+                  checkInCompleted={!!bootstrap.checkinToday}
+                  tasksCompleted={bootstrap.completedTasksCount ?? 0}
+                  totalTasks={bootstrap.totalTasksCount ?? 0}
+                  miningActive={!!bootstrap.miningSession && bootstrap.miningSession.status === 'active'}
+                  adsWatchedToday={bootstrap.adsWatchedToday ?? 0}
+                />
+                <StreakAchievementBadges compact />
+                <Link to="/achievements" className="flex min-h-12 items-center justify-between gap-3 rounded-xl bg-ink/60 px-3 py-2.5 text-sm font-medium text-paper">
+                  <span>Achievement board</span><span className="text-gold" aria-hidden="true">→</span>
+                </Link>
+                <Link to="/level" className="flex min-h-12 items-center justify-between gap-3 rounded-xl bg-ink/60 px-3 py-2.5 text-sm font-medium text-paper">
+                  <span>Level & XP progress</span><span className="text-gold" aria-hidden="true">→</span>
+                </Link>
+              </div>
+            </details>
 
-            {/* Mining Status */}
-            <MiningStatusCard
-              isActive={isMiningActive}
-              startedAt={miningSession?.startedAt ?? undefined}
-              endsAt={miningSession?.endsAt ?? undefined}
-              earnedAmount={miningEarnedAmount}
-              currencyLabel={miningCurrency}
-              canClaim={Boolean(miningSession && new Date(miningSession.endsAt).getTime() <= Date.now() && !miningSession.claimedAt)}
-              miningRatePerHour={Number.isFinite(miningRatePerHour) ? miningRatePerHour : undefined}
-              vipBoost={1}
-              isClaiming={claimMining.isPending}
-              claimError={claimMining.isError ? getUserFacingError(claimMining.error, 'Your mining reward could not be claimed. Please try again.') : undefined}
-              onClaim={handleClaimMining}
-            />
+            <details className="overflow-hidden rounded-xl border border-white/8 bg-surface/65">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3.5 text-sm font-semibold text-paper">
+                <span>More ways to earn</span>
+                <span className="text-xs font-medium text-mist">Referrals · ads · events</span>
+              </summary>
+              <div className="space-y-3 border-t border-white/8 p-3">
+                <QuickActionsGrid actions={quickActions} />
+                <ReferralStatsCard />
+                <GuildWarContributorCard seasonId={bootstrap.activeSeason?.id} />
+                <AdRewardCard />
+                <BoosterPromoBanner />
+                <SecretCodeInput />
+              </div>
+            </details>
 
-            {/* Daily Missions */}
-            <DailyProgressCard
-              checkInCompleted={!!bootstrap.checkinToday}
-              tasksCompleted={bootstrap.completedTasksCount ?? 0}
-              totalTasks={bootstrap.totalTasksCount ?? 0}
-              miningActive={!!bootstrap.miningSession && bootstrap.miningSession.status === 'active'}
-              adsWatchedToday={bootstrap.adsWatchedToday ?? 0}
-            />
-
-            <GuildWarContributorCard seasonId={bootstrap.activeSeason?.id} />
-
-            {/* Quick Access */}
-            <QuickActionsGrid actions={quickActions} />
-
-            {/* Referral Stats */}
-            <ReferralStatsCard />
-
-            {/* Watch Ad for Points */}
-            <AdRewardCard />
+            <details className="overflow-hidden rounded-xl border border-white/8 bg-surface/65">
+              <summary className="cursor-pointer list-none px-4 py-3.5 text-sm font-semibold text-paper">Getting started & app tips</summary>
+              <div className="space-y-3 border-t border-white/8 p-3">
+                <GettingStarted ownerId={bootstrap.profile.id} />
+              </div>
+            </details>
           </>
         )}
       </main>

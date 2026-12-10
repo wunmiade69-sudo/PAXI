@@ -4,7 +4,7 @@
 import { createSupabaseAdminClient } from "../_shared/supabaseAdmin.ts";
 import { corsHeaders } from "../_shared/cors.ts";
 import { validateAdminSession } from "../_shared/adminSession.ts";
-import { isExternalTaskProvider, normalizeManualTaskTarget } from "../_shared/manualTaskTarget.ts";
+import { normalizeManualTaskTarget } from "../_shared/manualTaskTarget.ts";
 
 const SUPPORTED_REQUIREMENTS = new Set([
   "daily_checkin",
@@ -132,9 +132,6 @@ Deno.serve(async (req: Request) => {
     adminSession.admin_users?.admin_roles?.permissions?.tasks ?? {};
   const canView = permissions.view === true;
   const canEdit = permissions.edit === true;
-  // Owner enables only after the constraint change and authenticated review/
-  // claim acceptance pass. Old frontend/backend combinations default to off.
-  const externalTaskReviewEnabled = Deno.env.get("PAXI_EXTERNAL_TASK_REVIEW_ENABLED") === "true";
   const auditLog = async (
     action: string,
     entityId: string | null,
@@ -225,7 +222,7 @@ Deno.serve(async (req: Request) => {
       rewards: rewardsResult.data ?? [],
       pools: poolsResult.data ?? [],
       seasons: seasonsResult.data ?? [],
-      manualEvidenceProviders: externalTaskReviewEnabled ? ["x", "reddit", "telegram_bot", "website", "linkedin", "facebook", "tiktok", "youtube"] : ["x", "reddit"],
+      manualEvidenceProviders: ["x", "reddit", "telegram_bot", "website", "linkedin", "facebook", "tiktok", "youtube"],
     });
   }
 
@@ -474,7 +471,6 @@ Deno.serve(async (req: Request) => {
       );
     }
     const socialProvider = manualSocialTarget?.provider;
-    if (requirementType === "manual_social_evidence" && isExternalTaskProvider(socialProvider) && !externalTaskReviewEnabled) return jsonResponse({ error: "This manual-review provider is not enabled on this server yet. The staged database change and review/claim acceptance must be completed first.", code: "external_tasks_not_ready" }, 409);
     const socialTarget = normalizeManualTaskTarget(socialProvider, manualSocialTarget?.targetIdentifier, manualSocialTarget?.targetUrl);
     const socialIdentifier = socialTarget?.identifier;
     const socialTargetLabel = nonEmptyText(manualSocialTarget?.targetLabel, 80);
@@ -611,7 +607,6 @@ Deno.serve(async (req: Request) => {
       ? existingTask.telegram_target[0]
       : existingTask.telegram_target;
     const existingSocialTarget = Array.isArray(existingTask.manual_social_target) ? existingTask.manual_social_target[0] : existingTask.manual_social_target;
-    if (isActive && isExternalTaskProvider(existingSocialTarget?.provider) && !externalTaskReviewEnabled) return jsonResponse({ error: "This manual-review provider is not enabled on this server yet. The staged database change and review/claim acceptance must be completed first.", code: "external_tasks_not_ready" }, 409);
     if (isActive && existingTask.requirement_type === "telegram_membership") {
       if (
         !existingTarget?.chat_id ||

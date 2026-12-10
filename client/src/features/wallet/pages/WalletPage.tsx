@@ -42,8 +42,6 @@ import {
 // PAXI Telegram-native dark console: compact values, clear BSC verification state,
 // and server-authoritative balances, deposits, withdrawals, and ledger entries.
 
-const PAXI_LAUNCH_REFERENCE_USD = 0.008;
-
 const WITHDRAWAL_STATUS_BADGE: Record<
   WithdrawalRequestRecord["status"],
   { variant: any; label: string }
@@ -726,17 +724,17 @@ export const WalletPage: React.FC = () => {
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0 pl-2">
               <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-gold/85">
-                Your wallet
+                PAXI wallet
               </p>
               <h1 className="mt-1 text-xl font-bold tracking-tight text-paper">
                 Wallet
               </h1>
               <p className="mt-1 text-xs leading-relaxed text-mist">
-                Balances, deposits, withdrawals, and activity in one place.
+                Track your on-chain portfolio and PAXI reward balances separately.
               </p>
             </div>
             <div className="shrink-0 rounded-full border border-success/20 bg-success/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-success">
-              Account snapshot
+              BSC · BEP-20
             </div>
           </div>
         </section>
@@ -756,118 +754,90 @@ export const WalletPage: React.FC = () => {
                   : "text-mist hover:bg-white/[0.035] hover:text-paper"
               }`}
             >
-              {tab.charAt(0).toUpperCase() + tab.slice(1)}
+              {{ overview: 'Rewards', deposit: 'Deposit', withdraw: 'Withdraw', swap: 'Swap' }[tab]}
             </button>
           ))}
         </div>
 
         <details className="rounded-2xl border border-white/8 bg-surface/70 px-4 py-3 text-sm">
-          <summary className="cursor-pointer list-none font-semibold text-paper">Wallet Guide <span className="float-right text-gold">＋</span></summary>
+          <summary className="cursor-pointer list-none font-semibold text-paper">Wallet & network guide <span className="float-right text-gold">＋</span></summary>
           <div className="mt-3 space-y-2 text-xs leading-5 text-mist">
-            <p><strong className="text-paper">Deposits:</strong> use BNB Smart Chain (BEP-20) USDT and the address shown in the Deposit tab. Match the exact amount requested.</p>
-            <p><strong className="text-paper">Withdrawals:</strong> review the currently configured minimum, fees, and request limits in the Withdraw tab before submitting. Final amounts are determined by the server.</p>
-            <p><strong className="text-paper">Balances:</strong> Points and PAXI are shown separately from your USDT balance. A public Points-to-PAXI rate will be announced later.</p>
+            <p><strong className="text-paper">Self-custody:</strong> your BNB Smart Chain wallet is controlled by your encrypted recovery credentials. Never share your recovery phrase or private key.</p>
+            <p><strong className="text-paper">Network:</strong> use BNB Smart Chain (BSC, chain ID 56) for BNB and supported BEP-20 assets. Sending on another network can result in permanent loss.</p>
+            <p><strong className="text-paper">PAXI rewards:</strong> PTS, PAXI reward units and in-app USDT are off-chain account balances. They are separate from assets held at your BSC address.</p>
           </div>
         </details>
 
         {activeTab === "overview" && (
           <div className="space-y-4">
-            <OnchainWalletPanel />
-            <Card
-              variant="gradient"
-              padding="lg"
-              className="relative overflow-hidden border border-gold/20 shadow-[0_22px_54px_rgba(3,2,12,0.28)]"
-            >
-              <div
-                aria-hidden="true"
-                className="absolute -right-12 -top-14 h-44 w-44 rounded-full border border-gold/15 bg-gold/[0.035]"
-              />
-              <div
-                aria-hidden="true"
-                className="absolute right-4 top-4 h-24 w-24 rounded-full border border-violet/15 bg-violet/[0.06]"
-              />
-              <CardContent className="relative space-y-5">
-                <div className="flex items-start justify-between gap-3">
+            <Card variant="default" padding="md" className="border border-white/10 bg-surface shadow-none">
+              <CardContent className="space-y-4">
+                <div className="flex items-center justify-between gap-3">
                   <div>
-                    <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-paper/65">
-                      Account balance · USDT
-                    </p>
-                    <p className="mt-1 text-4xl font-bold tracking-tight tabular-nums text-paper">
-                      {formatBalance(walletUsdt, 2)} <span className="text-base">USDT</span>
-                    </p>
-                    <p className="mt-1 text-xs text-paper/55">
-                      {usdtQuote ? `≈ ${formatUsd(walletUsdt * usdtQuote.usdPerUsdt)} USD estimated value` : 'USD estimate unavailable'}
-                    </p>
+                    <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-mist">Reward account</p>
+                    <h3 className="mt-1 text-base font-semibold text-paper">PAXI rewards</h3>
                   </div>
-                  <span className="rounded-full border border-gold/25 bg-gold/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-gold">
-                    USDT balance
-                  </span>
+                  <span className="rounded-full bg-paper/5 px-2.5 py-1 text-[10px] font-semibold text-mist">In-app ledger</span>
+                </div>
+
+                <div className="rounded-xl bg-ink/70 p-3">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.13em] text-mist">USDT rewards balance</p>
+                  <p className="mt-1 text-3xl font-semibold tracking-tight text-paper tabular-nums">
+                    {formatBalance(walletUsdt, 2)} <span className="text-sm text-mist">USDT</span>
+                  </p>
+                  <p className="mt-1 text-xs text-mist">
+                    {usdtQuote ? `Estimated value ${formatUsd(walletUsdt * usdtQuote.usdPerUsdt)} USD` : 'USD estimate unavailable'}
+                  </p>
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <div className="rounded-xl border border-white/8 bg-ink/35 px-3 py-3">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-mist">PAXI reward tokens</p>
+                    <p className="mt-1 text-lg font-semibold tabular-nums text-violet">{formatBalance(walletPaxi, 4)}</p>
+                  </div>
+                  <div className="rounded-xl border border-white/8 bg-ink/35 px-3 py-3">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-mist">PTS balance</p>
+                    <p className="mt-1 text-lg font-semibold tabular-nums text-gold">{formatBalance(walletPoints, 0)}</p>
+                  </div>
                 </div>
                 <UsdtRateNote quote={usdtQuote} loading={quoteLoading} />
-                <div className="grid grid-cols-2 gap-4 border-t border-gold/10 pt-4">
-                  <div className="rounded-xl border border-white/[0.06] bg-ink/25 px-3 py-2.5">
-                    <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-paper/55">
-                      PAXI Tokens
-                    </p>
-                    <p className="mt-1 text-xl font-bold tabular-nums text-violet">
-                      {formatBalance(walletPaxi, 4)}
-                    </p>
-                    <p className="mt-1 text-[10px] font-medium text-violet/80">
-                      Launch ref. ${PAXI_LAUNCH_REFERENCE_USD.toFixed(3)} / PAXI
-                    </p>
-                  </div>
-                  <div className="rounded-xl border border-white/[0.06] bg-ink/25 px-3 py-2.5">
-                    <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-paper/55">
-                      Points
-                    </p>
-                    <p className="mt-1 text-xl font-bold tabular-nums text-gold">
-                      {formatBalance(walletPoints, 0)}
-                    </p>
-                    <p className="mt-1 text-[10px] font-medium text-paper/45">
-                      Points conversion coming soon
-                    </p>
-                  </div>
-                </div>
-                <div className="rounded-xl border border-blue-400/15 bg-blue-400/[0.055] px-3 py-2.5 text-xs leading-5 text-paper/70">
-                  <span className="font-semibold text-blue-300">
-                    Launch reference only:
-                  </span>{" "}
-                  PAXI is displayed at ${PAXI_LAUNCH_REFERENCE_USD.toFixed(3)}{" "}
-                  per token for planning. It is not included in the USDT
-                  portfolio total, and Points have no public PAXI conversion
-                  until a conversion rate is announced.
-                </div>
-                <div className="grid grid-cols-4 gap-2 border-t border-gold/10 pt-3">
+                <p className="text-[11px] leading-5 text-mist">These are in-app reward balances, not BEP-20 tokens at your BSC address. PTS conversion and on-chain swaps are coming soon.</p>
+                <div className="grid grid-cols-4 gap-2 border-t border-white/8 pt-3">
                   {(
                     [
-                      { id: "deposit", label: "Deposit", icon: "⬇️" },
-                      { id: "withdraw", label: "Withdraw", icon: "⬆️" },
-                      { id: "swap", label: "Swap", icon: "🔄" },
-                      { id: "history", label: "History", icon: "🕐" },
+                      { id: "deposit", label: "Deposit", icon: "↓" },
+                      { id: "withdraw", label: "Withdraw", icon: "↑" },
+                      { id: "swap", label: "Swap", icon: "⇄" },
+                      { id: "history", label: "Activity", icon: "◷" },
                     ] as const
                   ).map(action => (
                     <button
                       key={action.id}
-                      onClick={() => {
-                        haptics.selection();
-                        setActiveTab(action.id as typeof activeTab);
-                      }}
-                      className="flex flex-col items-center gap-1.5 rounded-xl border border-white/[0.055] bg-ink/20 py-2.5 text-center transition-colors duration-150 hover:border-gold/25 hover:bg-ink/45 active:scale-[0.98]"
+                      onClick={() => { haptics.selection(); setActiveTab(action.id as typeof activeTab); }}
+                      className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl bg-ink/60 py-2 text-center transition-colors hover:bg-ink active:scale-[0.98]"
                     >
-                      <span className="text-xl">{action.icon}</span>
-                      <span className="text-[11px] font-medium text-paper/70">
-                        {action.label}
-                      </span>
+                      <span className="text-xl text-gold">{action.icon}</span>
+                      <span className="text-[11px] font-medium text-paper/75">{action.label}</span>
                     </button>
                   ))}
                 </div>
               </CardContent>
             </Card>
 
-            <div className="mt-6 flex items-center justify-between gap-3">
-              <h3 className="text-lg font-bold text-paper">
-                Recent Transactions
-              </h3>
+            <details className="overflow-hidden rounded-2xl border border-white/10 bg-surface/65">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-4">
+                <span>
+                  <span className="block text-sm font-semibold text-paper">Self-custody wallet</span>
+                  <span className="mt-1 block text-xs text-mist">BNB Smart Chain · BNB and BEP-20 assets</span>
+                </span>
+                <span className="rounded-full border border-gold/25 bg-gold/10 px-3 py-1.5 text-xs font-semibold text-gold">Open wallet</span>
+              </summary>
+              <div className="border-t border-white/8 p-3">
+                <OnchainWalletPanel />
+              </div>
+            </details>
+
+            <div className="mt-3 flex items-center justify-between gap-3">
+              <h3 className="text-sm font-semibold text-paper">Reward activity</h3>
               <button
                 type="button"
                 onClick={() => setActiveTab("history")}
@@ -893,7 +863,7 @@ export const WalletPage: React.FC = () => {
             ) : walletTransactions.length === 0 ? (
               <EmptyState
                 title="No transactions yet"
-                description="Deposits, withdrawals, and game activity will appear here."
+                description="Deposits, approved withdrawals and reward credits will appear here."
                 icon="💸"
               />
             ) : (

@@ -59,28 +59,34 @@ for (const [label, provider, identifier, url] of [
   ['unknown provider', 'browser_click', 'paxi.com', 'https://paxi.com'], ['oversized URL', 'website', 'paxi.com', 'https://paxi.com/' + 'a'.repeat(2_050)],
 ]) test(`destination validator rejects ${label}`, () => assert.equal(normalizeManualTaskTarget(provider, identifier, url), null));
 
-test('capabilities stay backward-compatible/default-off and require the exact server enablement value', async () => {
+test('manual-review providers are consistently available regardless of client or environment claims', async () => {
+  const expected = ['x', 'reddit', 'telegram_bot', 'website', 'linkedin', 'facebook', 'tiktok', 'youtube'];
   for (const value of [undefined, 'false', 'TRUE', '1', 'true']) {
-    const f = fixture({ env: { PAXI_EXTERNAL_TASK_REVIEW_ENABLED: value } }); const handler = await f.handler();
+    const f = fixture({ env: value === undefined ? {} : { PAXI_EXTERNAL_TASK_REVIEW_ENABLED: value } });
+    const handler = await f.handler();
     const response = await handler(request({ sessionToken: TEST_TOKEN, mode: 'list', manualEvidenceProviders: ['website'] }));
     assert.equal(response.status, 200);
-    assert.deepEqual((await response.json()).manualEvidenceProviders, value === 'true' ? ['x', 'reddit', 'telegram_bot', 'website', 'linkedin', 'facebook', 'tiktok', 'youtube'] : ['x', 'reddit']);
+    assert.deepEqual((await response.json()).manualEvidenceProviders, expected);
     assert.deepEqual(f.rpcCalls, []);
   }
 });
 
-test('browser capability claims cannot enable either new provider or invoke the save RPC', async () => {
+test('every configured external provider uses the existing manual-evidence review path', async () => {
   for (const provider of ['telegram_bot', 'website', 'linkedin', 'facebook', 'tiktok', 'youtube']) {
-    const f = fixture(); const handler = await f.handler();
-    const response = await handler(request({ sessionToken: TEST_TOKEN, mode: 'upsert', task: task(provider), externalTaskReviewEnabled: true }));
-    assert.equal(response.status, 409); assert.equal((await response.json()).code, 'external_tasks_not_ready');
-    assert.deepEqual(f.rpcCalls, []); assert.equal(f.client.calls.some(q => q.insert || q.update), false);
+    const f = fixture({ provider });
+    const handler = await f.handler();
+    const response = await handler(request({ sessionToken: TEST_TOKEN, mode: 'upsert', task: task(provider), externalTaskReviewEnabled: false }));
+    assert.equal(response.status, 200);
+    assert.equal((await response.json()).task.id, TARGET_ID);
+    assert.equal(f.rpcCalls.length, 1);
+    assert.equal(f.rpcCalls[0].name, 'admin_upsert_task_atomic');
+    assert.equal(f.rpcCalls[0].args.p_social_target.provider, provider);
   }
 });
 
 test('invalid sessions and missing task permissions deny list/save/activation before privileged reads or RPC', async () => {
   for (const mode of ['list', 'upsert', 'set_active']) for (const validSession of [false, true]) {
-    const f = fixture({ validSession, permissions: { settings: { view: true, edit: true } }, env: { PAXI_EXTERNAL_TASK_REVIEW_ENABLED: 'true' } });
+    const f = fixture({ validSession, permissions: { settings: { view: true, edit: true } } });
     const handler = await f.handler(); const response = await handler(request({ sessionToken: TEST_TOKEN, mode, task: task(), taskId: TARGET_ID, isActive: true }));
     assert.equal(response.status, validSession ? 403 : 401); assert.deepEqual(f.rpcCalls, []);
     assert.deepEqual(f.client.calls.map(q => q.table), ['admin_sessions']);
@@ -88,14 +94,14 @@ test('invalid sessions and missing task permissions deny list/save/activation be
 });
 
 test('view-only cannot save or activate even when external providers are enabled', async () => {
-  const f = fixture({ permissions: { tasks: { view: true, edit: false } }, env: { PAXI_EXTERNAL_TASK_REVIEW_ENABLED: 'true' } }); const handler = await f.handler();
+  const f = fixture({ permissions: { tasks: { view: true, edit: false } } }); const handler = await f.handler();
   for (const mode of ['upsert', 'set_active']) assert.equal((await handler(request({ sessionToken: TEST_TOKEN, mode, task: task(), taskId: TARGET_ID, isActive: true }))).status, 403);
   assert.deepEqual(f.rpcCalls, []); assert.equal(f.client.calls.some(q => q.update || q.insert), false);
 });
 
 test('approved handlers pass only canonical manual-review data through the existing atomic save contract', async () => {
   for (const provider of ['website', 'telegram_bot', 'linkedin', 'facebook', 'tiktok', 'youtube']) {
-    const f = fixture({ provider, env: { PAXI_EXTERNAL_TASK_REVIEW_ENABLED: 'true' } }); const handler = await f.handler();
+    const f = fixture({ provider }); const handler = await f.handler();
     const response = await handler(request({ sessionToken: TEST_TOKEN, mode: 'upsert', task: { ...task(provider), completed: true, amount: 1000000, reviewerUserId: 'untrusted' } }));
     assert.equal(response.status, 200); assert.equal((await response.json()).task.id, TARGET_ID); assert.equal(f.rpcCalls.length, 1);
     const { name, args } = f.rpcCalls[0]; assert.equal(name, 'admin_upsert_task_atomic'); assert.equal(args.p_telegram_target, null);
@@ -117,12 +123,13 @@ test('malformed destinations and failed atomic save do not produce a successful 
   }
 });
 
-test('default-off blocks activating existing external tasks but still permits safe deactivation', async () => {
+test('manual-review provider activation is allowed but still preserves the server-owned target', async () => {
   for (const provider of ['website', 'telegram_bot', 'linkedin', 'facebook', 'tiktok', 'youtube']) for (const isActive of [true, false]) {
     const f = fixture({ provider }); const handler = await f.handler();
     const response = await handler(request({ sessionToken: TEST_TOKEN, mode: 'set_active', taskId: TARGET_ID, isActive }));
-    assert.equal(response.status, isActive ? 409 : 200); assert.deepEqual(f.rpcCalls, []);
-    const writes = f.client.calls.filter(q => q.update); assert.equal(writes.length, isActive ? 0 : 1);
-    if (writes.length) assert.deepEqual({ ...writes[0].update }, { is_active: false });
+    assert.equal(response.status, 200); assert.deepEqual(f.rpcCalls, []);
+    const writes = f.client.calls.filter(q => q.update);
+    assert.equal(writes.length, 1);
+    assert.deepEqual({ ...writes[0].update }, { is_active: isActive });
   }
 });
