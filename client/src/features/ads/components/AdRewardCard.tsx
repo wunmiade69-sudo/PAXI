@@ -96,7 +96,7 @@ export const AdRewardCard: React.FC = () => {
 
         <p className="text-sm leading-5 text-mist [overflow-wrap:anywhere]">
           {rewardAmount === null ? 'Choose when to watch. PAXI confirms the reward and your daily eligibility on the server.'
-            : `Reward for this view: ${rewardAmount.toLocaleString()} ${currency}. Credit requires provider confirmation.`}
+            : `Reward for this view: ${rewardAmount.toLocaleString()} ${currency}. PAXI adds the reward after this ad view is confirmed.`}
         </p>
 
         <ol className="grid grid-cols-3 gap-2 text-xs" aria-label="Ad reward steps">
@@ -128,7 +128,7 @@ export const AdRewardCard: React.FC = () => {
           >
             {status === "preparing" && "Loading ad…"}
             {status === "playing" && "Watching ad… keep it open"}
-            {status === "verifying" && "Waiting for provider confirmation…"}
+            {status === "verifying" && "Checking your ad view…"}
             {status === "pending" && "View awaiting verification"}
             {(status === "idle" || status === "error") &&
               "Watch ad"}

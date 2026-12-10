@@ -105,25 +105,33 @@ export async function getAchievements(ownerId?: string): Promise<AchievementWith
 /** No client counters, amounts or identities are sent to the reconciliation endpoint. */
 export async function getAchievementBoard(ownerId: string): Promise<AchievementBoardData> {
   if (!ownerId) throw new Error('Sign in to view your achievement board.');
+
+  // The catalogue and already-recorded progress are the board's primary data.
+  // Optional stage reconciliation must never hide these achievements when a
+  // function is briefly unavailable or returns an older response shape.
+  let achievements = await getAchievements(ownerId);
   let syncStatus: AchievementBoardData['syncStatus'] = 'unavailable';
   let syncedAt: string | null = null;
-  const { data, error } = await supabase.functions.invoke<{
-    ownerId: string; syncedAt: string; activeStages: number;
-  }>('achievement-board', { body: {} });
-  if (error instanceof FunctionsHttpError && [401, 403].includes(error.context.status)) {
-    throw new Error('Your session needs to be verified before loading achievements.');
-  }
-  if (!error) {
-    if (data?.ownerId !== ownerId || !Number.isFinite(Date.parse(data?.syncedAt ?? ''))
-      || !Number.isInteger(data?.activeStages) || data!.activeStages < 0 || data!.activeStages > 12) {
-      throw new Error('The achievement snapshot could not be verified. Please refresh.');
+
+  try {
+    const { data, error } = await supabase.functions.invoke<{
+      ownerId: string; syncedAt?: string; activeStages: number;
+    }>('achievement-board', { body: {} });
+
+    if (!error && data?.ownerId === ownerId
+      && Number.isInteger(data.activeStages) && data.activeStages >= 0 && data.activeStages <= 12) {
+      syncStatus = data.activeStages === 12 ? 'ready' : 'not_published';
+      syncedAt = typeof data.syncedAt === 'string' && Number.isFinite(Date.parse(data.syncedAt))
+        ? data.syncedAt : null;
+      // Re-read only after a successful reconciliation so newly committed stage
+      // progress appears immediately. If this refresh fails, keep the first list.
+      try { achievements = await getAchievements(ownerId); } catch { /* keep the valid primary list */ }
     }
-    syncStatus = data!.activeStages === 12 ? 'ready' : 'not_published';
-    syncedAt = data!.syncedAt;
+  } catch {
+    // Recognition sync is optional; existing achievements remain visible.
   }
-  // Older/default-off deployments retain the existing achievements. New local
-  // designs are shown as previews, never inferred from balances or timers.
-  return { achievements: await getAchievements(ownerId), syncStatus, syncedAt };
+
+  return { achievements, syncStatus, syncedAt };
 }
 
 interface AchievementActionErrorBody {

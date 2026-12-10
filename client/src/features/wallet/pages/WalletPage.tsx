@@ -57,12 +57,12 @@ const WITHDRAWAL_STATUS_BADGE: Record<
 const DEPOSIT_STATUS_BADGE: Record<string, { variant: any; label: string }> = {
   awaiting_confirmations: {
     variant: "warning",
-    label: "⏳ Awaiting confirmations",
+    label: "⏳ Being checked",
   },
-  pending: { variant: "warning", label: "⏳ Pending admin review" },
-  verifying: { variant: "info", label: "🔎 Verifying" },
+  pending: { variant: "warning", label: "⏳ Pending review" },
+  verifying: { variant: "info", label: "🔎 Being checked" },
   confirmed: { variant: "success", label: "✅ Confirmed" },
-  approved: { variant: "success", label: "✅ Approved & credited" },
+  approved: { variant: "success", label: "✅ Added to balance" },
   failed: { variant: "danger", label: "❌ Failed" },
   rejected: { variant: "danger", label: "❌ Rejected" },
   duplicate: { variant: "default", label: "↩ Already submitted" },
@@ -75,18 +75,18 @@ function depositReviewStatus(deposit: DepositRecord): string {
 function depositReviewDescription(deposit: DepositRecord): string | null {
   switch (depositReviewStatus(deposit)) {
     case "awaiting_confirmations":
-      return "Waiting for the required BSC confirmations. Your balance has not changed.";
+      return "Your transfer has been found and is being checked. Your balance will update when the check is complete.";
     case "pending":
-      return "BSC deposit found and waiting for approval. Your balance has not changed.";
+      return "We found your deposit. It is waiting for a final review before your balance is updated.";
     case "approved":
-      return "Approved and added to your USDT balance.";
+      return "Deposit approved. Your USDT balance has been updated.";
     case "rejected":
       return (
         deposit.rejectionReason ||
         "This deposit was rejected. Your balance has not changed."
       );
     case "duplicate":
-      return "This BSC transaction was already submitted. Your balance has not changed.";
+      return "This transfer has already been submitted. Check your deposit history for its latest status.";
     default:
       return null;
   }
@@ -372,12 +372,12 @@ export const WalletPage: React.FC = () => {
         status: "unavailable",
         error: getUserFacingError(
           error,
-          "Your exact BSC deposit amount could not be loaded. Please try again shortly."
+          "Your deposit details could not be loaded. Please try again. Please try again shortly."
         ),
       }));
       setDepositClaimMessage({
         type: "error",
-        text: "Your exact BSC deposit amount could not be loaded. Please try again shortly.",
+        text: "Your deposit details could not be loaded. Please try again. Please try again shortly.",
       });
     }
   }, [bootstrap]);
@@ -680,7 +680,7 @@ export const WalletPage: React.FC = () => {
       if (error || data?.error || !data?.claim)
         throw (
           error ??
-          new Error(String(data?.error ?? "BSC deposit claim unavailable"))
+          new Error(String(data?.error ?? "Deposit amount unavailable"))
       );
       const claim = data.claim as BscDepositClaim;
       setDepositClaimReadState({
@@ -692,14 +692,14 @@ export const WalletPage: React.FC = () => {
       setDepositClaimAmount("");
       setDepositClaimMessage({
         type: "success",
-        text: `Send exactly ${claim.expectedAmount} USDT (BEP20) before ${new Date(claim.expiresAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}.`,
+        text: `Send exactly ${claim.expectedAmount} USDT to the BNB Smart Chain address before ${new Date(claim.expiresAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}.`,
       });
       haptics.notification("success");
     } catch (error) {
       console.error("Failed to create BSC deposit claim", error);
       setDepositClaimMessage({
         type: "error",
-        text: "Your exact BSC deposit amount could not be created. Please try again shortly.",
+        text: "Your deposit amount could not be prepared. Please try again shortly.",
       });
       haptics.notification("error");
     } finally {
@@ -908,28 +908,25 @@ export const WalletPage: React.FC = () => {
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <h3 className="font-bold text-paper">
-                      USDT Deposit (BEP20)
+                      USDT deposit
                     </h3>
                     <span
-                      title="BSC only: use the BNB Smart Chain BEP20 USDT contract. Other networks and tokens cannot be credited."
-                      aria-label="BSC-only deposit help"
+                      title="Use USDT on BNB Smart Chain only. Transfers from other networks cannot be added."
+                      aria-label="BNB Smart Chain deposit help"
                       className="inline-flex h-5 w-5 cursor-help items-center justify-center rounded-full border border-white/15 text-[11px] font-bold text-mist"
                     >
                       ?
                     </span>
                   </div>
                   <span
-                    title="Only BNB Smart Chain (BSC) deposits are supported."
+                    title="Send USDT using BNB Smart Chain (BEP-20). Other networks are not supported."
                     className="px-2 py-1 text-[10px] font-bold bg-gold/20 text-gold rounded uppercase tracking-wider"
                   >
-                    BSC Network
+                    BNB Chain
                   </span>
                 </div>
                 <p className="text-sm text-mist">
-                  Send USDT (BEP20) to the deposit address below. After{" "}
-                  {bscDepositInfo?.confirmationsRequired ?? "the required"} BSC
-                  confirmations, your deposit enters administrator review; your
-                  balance updates only after approval.
+                  Send USDT to this address using BNB Smart Chain. PAXI checks your transfer, then adds it to your balance after review.
                 </p>
 
                 <div className="p-4 bg-ink rounded-xl border border-white/5 space-y-2">
@@ -962,23 +959,21 @@ export const WalletPage: React.FC = () => {
                   <div>
                     <div className="flex items-center gap-2">
                       <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-gold">
-                        Step 1 · Reserve exact amount
+                        Step 1 · Set your deposit amount
                       </p>
                       <span
-                        title="Use the exact amount shown for this deposit before the timer ends."
-                        aria-label="Exact amount claim help"
+                        title="Send the amount shown below before the time runs out."
+                        aria-label="Deposit amount help"
                         className="inline-flex h-4 w-4 cursor-help items-center justify-center rounded-full border border-gold/30 text-[10px] font-bold text-gold"
                       >
                         ?
                       </span>
                     </div>
                     <h4 className="mt-1 text-sm font-bold text-paper">
-                      Create your BSC deposit claim
+                      Prepare your USDT deposit
                     </h4>
                     <p className="mt-1 text-xs leading-5 text-mist">
-                      Enter the USDT amount you intend to deposit. PAXI reserves
-                      a short-lived exact amount for this account before you
-                      send funds.
+                      Enter how much USDT you want to add. PAXI will show the amount to send and when it expires.
                     </p>
                   </div>
                   {depositClaimReadState.status === "loading" &&
@@ -989,7 +984,7 @@ export const WalletPage: React.FC = () => {
                     <div className="rounded-xl border border-danger/25 bg-danger/5 p-3" role="alert">
                       <p className="text-xs leading-5 text-mist">
                         {depositClaimReadState.error ??
-                          "Your exact BSC deposit amount could not be loaded."}
+                          "Your deposit details could not be loaded. Please try again."}
                       </p>
                       <Button
                         variant="secondary"
@@ -1016,8 +1011,8 @@ export const WalletPage: React.FC = () => {
                             {bscDepositClaim.expectedAmount} USDT
                           </p>
                           <p className="mt-1 text-[11px] leading-4 text-mist">
-                            Claim {bscDepositClaim.id.slice(0, 8).toUpperCase()}{" "}
-                            · expires{" "}
+                            Reference {bscDepositClaim.id.slice(0, 8).toUpperCase()}{" "}
+                            · valid until{" "}
                             {new Date(
                               bscDepositClaim.expiresAt
                             ).toLocaleTimeString([], {
@@ -1055,7 +1050,7 @@ export const WalletPage: React.FC = () => {
                         isLoading={isCreatingBscDepositClaim}
                         disabled={isCreatingBscDepositClaim || !bscDepositInfo}
                       >
-                        Reserve
+                        Get amount
                       </Button>
                     </div>
                   )}
@@ -1072,11 +1067,11 @@ export const WalletPage: React.FC = () => {
                   <div className="border-t border-white/10 pt-4">
                     <div className="flex items-center gap-2">
                       <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-gold">
-                        Step 2 · Verify your BSC hash
+                        Step 2 · Confirm your transfer
                       </p>
                       <span
-                        title="Verification checks the BSC receipt, success status, confirmations, USDT contract, receiving address, exact amount, and replay history."
-                        aria-label="BSC verification checks help"
+                        title="We check that the transfer succeeded, used the correct USDT token and address, matches your requested amount, and has not been submitted before."
+                        aria-label="Deposit check details"
                         className="inline-flex h-4 w-4 cursor-help items-center justify-center rounded-full border border-gold/30 text-[10px] font-bold text-gold"
                       >
                         ?
@@ -1086,13 +1081,11 @@ export const WalletPage: React.FC = () => {
                       Already deposited?
                     </h4>
                     <p className="mt-1 text-xs leading-5 text-mist">
-                      After sending the reserved exact amount, paste the BSC
-                      transaction hash. A different amount or expired claim is
-                      rejected before review.
+                      After sending the amount shown above, paste the transaction ID from your wallet app. If the amount is different or the time has run out, you’ll need a new deposit amount.
                     </p>
                   </div>
                   <Input
-                    placeholder="Enter BSC Transaction Hash (0x...)"
+                    placeholder="Paste transaction ID (0x...)"
                     value={txHash}
                     onChange={e => setTxHash(e.target.value)}
                     disabled={isVerifying || !bscDepositClaim}
@@ -1105,12 +1098,10 @@ export const WalletPage: React.FC = () => {
                         role="status"
                       >
                         <p className="font-semibold text-paper">
-                          Checking your BSC transaction…
+                          Checking your transfer…
                         </p>
                         <p className="mt-0.5 text-mist">
-                          We are validating the hash, receiving address, USDT
-                          transfer, and network confirmations. Keep this screen
-                          open.
+                          We’re checking the amount, destination and transfer details. Keep this screen open while we finish.
                         </p>
                       </div>
                     ) : verifyMessage ? (
@@ -1122,8 +1113,8 @@ export const WalletPage: React.FC = () => {
                       >
                         <p className="font-semibold">
                           {verifyMessage.type === "success"
-                            ? "BSC verification update"
-                            : "BSC verification could not continue"}
+                            ? "Transfer check update"
+                            : "We couldn’t finish checking this transfer"}
                         </p>
                         <p className="mt-0.5 text-paper/80">
                           {verifyMessage.text}
@@ -1131,8 +1122,7 @@ export const WalletPage: React.FC = () => {
                       </div>
                     ) : (
                       <p className="text-[11px] leading-4 text-mist">
-                        This verifies an existing BSC transaction; it does not
-                        connect or control your external wallet.
+                        This checks a transfer you have already made. PAXI never connects to or controls your other wallet.
                       </p>
                     )}
                   </div>
@@ -1152,21 +1142,20 @@ export const WalletPage: React.FC = () => {
                     }
                   >
                     {isVerifying
-                      ? "Verifying on BSC…"
-                      : "Verify Reserved Transaction"}
+                      ? "Checking transfer…"
+                      : "Check my transfer"}
                   </Button>
                   <div className="flex items-start gap-2">
                     <span
-                      title="A successful detection creates a pending review record. It does not increase your balance until an authorized administrator approves it."
-                      aria-label="Manual review and balance safety help"
+                      title="PAXI checks your transfer details. Our team reviews the deposit before adding funds to your balance."
+                      aria-label="Deposit review help"
                       className="mt-0.5 inline-flex h-4 w-4 shrink-0 cursor-help items-center justify-center rounded-full border border-white/15 text-[10px] font-bold text-mist"
                     >
                       ?
                     </span>
                     <p className="text-[11px] leading-4 text-mist">
-                      An exact amount reduces incorrect claims, but a separate
-                      administrator must still validate independent ownership
-                      evidence before any balance credit.
+                      PAXI checks that the transfer matches your details. Our team reviews it
+                      before adding funds to your PAXI balance.
                     </p>
                   </div>
                 </div>
@@ -1283,8 +1272,7 @@ export const WalletPage: React.FC = () => {
                       </div>
                     ) : (
                       <p className="text-[11px] leading-4 text-mist">
-                        Requests are reviewed by an administrator; your
-                        The latest status will appear below.
+                        Your request is being reviewed. The latest status will appear below.
                       </p>
                     )}
                   </div>
@@ -1530,8 +1518,7 @@ export const WalletPage: React.FC = () => {
                 <div className="mb-4">
                   <h3 className="font-bold text-paper">Deposit Status</h3>
                   <p className="mt-1 text-xs text-mist">
-                    BSC USDT deposits first need confirmations, then authorized
-                    review. Your balance changes only after approval.
+                    Your USDT transfer is checked by the network first, then reviewed by PAXI. Your balance updates after approval.
                   </p>
                 </div>
                 {historyLoading ? (
@@ -1592,8 +1579,7 @@ export const WalletPage: React.FC = () => {
                               {walletCurrencyLabel(deposit.currency)}
                             </p>
                             <p className="mt-0.5 truncate text-[11px] text-mist">
-                              {deposit.network} · {deposit.confirmations}{" "}
-                              confirmations · {deposit.txHash.slice(0, 12)}…
+                              {deposit.network === "BSC" ? "BNB Smart Chain" : deposit.network} · Ref: {deposit.txHash.slice(0, 10)}…
                             </p>
                             <p className="mt-0.5 text-[11px] text-mist">
                               {new Date(deposit.detectedAt).toLocaleString()}

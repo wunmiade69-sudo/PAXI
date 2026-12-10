@@ -23,9 +23,9 @@ beforeEach(() => {
   fixture.claim.mockReset().mockResolvedValue({ userId: 'account-a' }); fixture.collect.mockReset().mockResolvedValue({ userId: 'account-a' }); fixture.board.mockReset();
 });
 describe('account-scoped board hooks and late claim responses', () => {
-  it('uses distinct account keys, has no focus/reconnect polling, and does not retry reconciliation automatically', () => {
+  it('uses distinct account keys and retries transient load failures after focus or reconnect', () => {
     useAchievementBoard(); const a = fixture.query;
-    expect(a).toMatchObject({ queryKey: ['achievements', 'account-a', 'board'], retry: false, refetchOnWindowFocus: false, refetchOnReconnect: false });
+    expect(a).toMatchObject({ queryKey: ['achievements', 'account-a', 'board'], retry: 2, refetchOnWindowFocus: true, refetchOnReconnect: true });
     fixture.ownerId = 'account-b'; useAchievementBoard();
     expect(fixture.query?.queryKey).toEqual(['achievements', 'account-b', 'board']);
   });

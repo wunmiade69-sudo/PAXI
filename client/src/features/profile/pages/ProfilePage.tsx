@@ -7,7 +7,7 @@ import { GettingStarted } from '@/features/onboarding/GettingStarted';
 import { useNavigate, Link } from 'react-router-dom';
 import { TopHeader } from '@/shared/layouts';
 import { Card, CardContent, Badge, SkeletonLoader } from '@/shared/components/ui';
-import { ItemArtwork } from '@/shared/components/common/ItemArtwork';
+import { ProfilePhotoEditor } from '../components/ProfilePhotoEditor';
 import { useAuthStore } from '@stores/authStore';
 import { haptics } from '@/lib/telegram/telegramClient';
 import { getMyAirdropPoints } from '@/features/wallet/services/airdropPointsService';
@@ -136,7 +136,6 @@ export const ProfilePage: React.FC = () => {
   }
 
   const equippedItems = inventoryItems.filter((item) => item.isEquipped);
-  const equippedAvatarFrame = equippedItems.find((item) => item.cosmeticSlot === 'avatar_frame');
   const profileTransactions = [
     ...recentDeposits.map((deposit) => ({
       id: `deposit-${deposit.id}`,
@@ -173,30 +172,18 @@ export const ProfilePage: React.FC = () => {
         {/* User Card */}
         <Card variant="gradient" padding="lg">
           <CardContent>
-            <div className="flex items-center gap-4">
-              <div className="relative h-16 w-16 shrink-0">
-                <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gold/20 text-2xl font-bold text-gold border border-gold/30 shadow-lg">
-                  {bootstrap.profile.firstName ? bootstrap.profile.firstName.charAt(0).toUpperCase() : 'P'}
-                </div>
-                {equippedAvatarFrame && (
-                  <div className="absolute -inset-1 z-10 overflow-hidden rounded-[1.15rem] border border-gold/60 bg-ink shadow-[0_0_0_2px_rgba(12,12,24,.9),0_8px_20px_rgba(0,0,0,.36)]">
-                    <ItemArtwork
-                      artworkUrl={equippedAvatarFrame.artworkUrl}
-                      code={equippedAvatarFrame.code}
-                      name={equippedAvatarFrame.name}
-                      category={equippedAvatarFrame.category}
-                      rarity={equippedAvatarFrame.rarity}
-                      className="h-full w-full rounded-[1rem] border-0 shadow-none"
-                    />
-                  </div>
-                )}
-                <div className="absolute -bottom-1 -right-1 z-20 flex h-6 w-6 items-center justify-center rounded-full bg-violet text-[10px] font-bold text-white shadow">
-                  L{bootstrap.xp.currentLevel}
-                </div>
+            <div className="space-y-4">
+              <div className="flex min-w-0 flex-wrap items-center justify-between gap-3">
+                <ProfilePhotoEditor
+                  ownerId={bootstrap.profile.id}
+                  displayName={`${bootstrap.profile.firstName ?? ''} ${bootstrap.profile.lastName ?? ''}`.trim() || bootstrap.profile.telegramUsername || 'PAXI Player'}
+                  telegramPhotoUrl={bootstrap.profile.photoUrl}
+                />
+                <span className="shrink-0 rounded-full bg-violet/15 px-2.5 py-1 text-[10px] font-bold text-violet">Level {bootstrap.xp.currentLevel}</span>
               </div>
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2">
-                  <h2 className="text-lg font-bold text-white truncate">
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2 className="max-w-full truncate text-lg font-bold text-white">
                     {bootstrap.profile.firstName} {bootstrap.profile.lastName || ''}
                   </h2>
                   {bootstrap.vip.isActive && bootstrap.vip.tierName && (
@@ -205,10 +192,10 @@ export const ProfilePage: React.FC = () => {
                     </Badge>
                   )}
                 </div>
-                <p className="text-xs text-slate-400 font-mono mt-0.5">
+                <p className="mt-0.5 truncate font-mono text-xs text-slate-400">
                   @{bootstrap.profile.telegramUsername || `id_${bootstrap.profile.telegramId}`}
                 </p>
-                <div className="flex items-center gap-3 mt-2 text-xs text-slate-300">
+                <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-slate-300">
                   <span className="flex items-center gap-1">
                     ⚡ XP: <strong className="text-white">{Number(bootstrap.xp.currentXp).toLocaleString()}</strong>
                   </span>
@@ -243,14 +230,10 @@ export const ProfilePage: React.FC = () => {
                     key={item.itemId}
                     className="group flex items-center gap-3 rounded-xl border border-gold/15 bg-[linear-gradient(135deg,rgba(240,188,70,.09),rgba(255,255,255,.035)_42%,rgba(117,78,255,.08))] p-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,.06)]"
                   >
-                    <ItemArtwork
-                      artworkUrl={item.artworkUrl}
-                      code={item.code}
-                      name={item.name}
-                      category={item.category}
-                      rarity={item.rarity}
-                      className="h-12 w-12 rounded-lg"
-                    />
+                    <div aria-label="Artwork coming soon" title="Artwork coming soon" className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-lg border border-white/8 bg-ink/70 text-gold/80">
+                      <span aria-hidden="true" className="text-base">✦</span>
+                      <span className="text-[6px] font-semibold uppercase text-mist">Soon</span>
+                    </div>
                     <div className="min-w-0 flex-1">
                       <p className="text-xs font-semibold text-white truncate">{item.name}</p>
                       <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-[0.11em] text-gold/90">
@@ -381,7 +364,7 @@ export const ProfilePage: React.FC = () => {
             <div className="flex items-center justify-between gap-3">
               <div>
                 <h3 className="text-sm font-semibold text-white">Deposits &amp; withdrawals</h3>
-                <p className="mt-0.5 text-xs text-slate-400">Recent BSC requests and confirmations</p>
+                <p className="mt-0.5 text-xs text-slate-400">Recent deposits and withdrawals</p>
               </div>
               <Link to="/wallet" className="shrink-0 text-xs font-semibold text-gold hover:underline">
                 Full wallet →
@@ -412,8 +395,8 @@ export const ProfilePage: React.FC = () => {
                         <div className="min-w-0">
                           <p className="text-sm font-medium text-white">{transaction.kind} · {amount} {transaction.currency.toUpperCase()}</p>
                           <p className="mt-0.5 text-[11px] text-slate-400">
-                            {new Date(transaction.timestamp).toLocaleString()} · {transaction.network}
-                            {transaction.confirmations !== null ? ` · ${transaction.confirmations} confirmations` : ''}
+                            {new Date(transaction.timestamp).toLocaleString()} · {transaction.network === 'BSC' ? 'BNB Smart Chain' : transaction.network}
+                            
                           </p>
                         </div>
                         <span className={`shrink-0 rounded-full border px-2 py-1 text-[10px] font-semibold capitalize ${statusClass}`}>
@@ -421,7 +404,7 @@ export const ProfilePage: React.FC = () => {
                         </span>
                       </div>
                       {transaction.reference && (
-                        <p className="mt-1.5 truncate font-mono text-[10px] text-slate-500">Tx: {transaction.reference}</p>
+                        <p className="mt-1.5 truncate font-mono text-[10px] text-slate-500">Transaction ID: {transaction.reference}</p>
                       )}
                       {transaction.note && (
                         <p className="mt-1.5 text-[11px] text-danger">{transaction.note}</p>
@@ -432,7 +415,7 @@ export const ProfilePage: React.FC = () => {
               </div>
             ) : (
               <div className="mt-3 rounded-xl border border-dashed border-border/60 px-3 py-4 text-center text-xs text-slate-400">
-                {detailsError ? 'Deposit and withdrawal history is unavailable.' : 'Verified BSC deposits and withdrawal requests will appear here.'}
+                {detailsError ? 'Deposit and withdrawal history is unavailable.' : 'Your completed deposits and withdrawal requests will appear here.'}
               </div>
             )}
           </CardContent>

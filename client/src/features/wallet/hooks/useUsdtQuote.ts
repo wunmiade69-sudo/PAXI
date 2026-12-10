@@ -5,7 +5,7 @@ import { getUsdtQuote, isFreshUsdtQuote } from '../services/usdtQuoteService';
 export function useUsdtQuote() {
   const [now, setNow] = useState(Date.now);
   const query = useQuery({
-    queryKey: ['public-market', 'USDT-USD', 'kraken'],
+    queryKey: ['public-market', 'USDT-USD', 'market-feed'],
     queryFn: ({ signal }) => getUsdtQuote(signal),
     staleTime: 60_000,
     gcTime: 120_000,

@@ -134,12 +134,12 @@ export function createStreakRecoveryFlow(
         // SDK resolve/reject is never proof of a verified view or recovery.
         await reconcile();
         if (!disposed && interrupted && !view.snapshot?.restored) {
-          update({ message: 'The ad was closed, cancelled, or unavailable. Only server-verified views count. Check status before trying again.' });
+          update({ message: 'The ad was closed, cancelled or unavailable, so it may not count. Refresh your progress before trying again.' });
         }
       } catch {
         // A start request may have reached the server despite a lost response.
         // Do not retry an ad blindly; require successful status reconciliation.
-        update({ phase: 'error', message: 'Recovery could not be verified. Retry status before requesting another ad.' });
+        update({ phase: 'error', message: 'We couldn’t confirm your recovery. Refresh your progress before opening another ad.' });
       } finally {
         release();
       }

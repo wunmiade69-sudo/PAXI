@@ -84,9 +84,9 @@ export const StreakAchievementBadges: React.FC<{ compact?: boolean }> = ({ compa
   };
 
   if (compact) return (
-    <Link to="/streak-badges" className="mb-5 flex min-h-14 items-center justify-between gap-3 rounded-xl border border-violet/25 bg-violet/5 p-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold">
-      <span><span className="block text-sm font-semibold text-paper">Streak badges</span><span className="mt-1 block text-xs text-mist">Your milestones, progress and sharing</span></span>
-      <span className="text-violet" aria-hidden="true">→</span>
+    <Link to="/streak-badges" className="mb-4 flex min-h-12 items-center justify-between gap-3 rounded-xl border border-violet/20 bg-violet/[0.045] px-3 py-2.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold">
+      <span><span className="block text-[13px] font-semibold text-paper">Streak badges</span><span className="mt-0.5 block text-[11px] leading-4 text-mist">Your check-in milestones</span></span>
+      <span className="text-xs text-violet" aria-hidden="true">→</span>
     </Link>
   );
   if (hasError) return <div role="status" className="rounded-xl border border-paper/10 bg-surface p-4 text-sm text-mist">Streak badges could not be loaded. <button type="button" className="min-h-11 px-3 font-semibold text-gold" onClick={() => setReload(value => value + 1)}>Retry badges</button></div>;

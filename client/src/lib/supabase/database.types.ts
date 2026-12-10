@@ -4686,6 +4686,32 @@ export type Database = {
           },
         ];
       };
+      user_profile_photos: {
+        Row: {
+          storage_path: string;
+          updated_at: string;
+          user_id: string;
+        };
+        Insert: {
+          storage_path: string;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          storage_path?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "user_profile_photos_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: true;
+            referencedRelation: "users";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       users: {
         Row: {
           auth_user_id: string | null;

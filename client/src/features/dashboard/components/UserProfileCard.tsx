@@ -1,5 +1,7 @@
 import React from 'react';
 import { useEffect, useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { getMyProfilePhoto } from '@/features/profile/services/profilePhotoService';
 import { Badge, ProgressBar } from '@/shared/components/ui';
 import { Bell, Flame } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -9,6 +11,7 @@ import type { EquippedAvatarCosmetic } from '@/shared/services/equippedCosmeticS
 // PAXI Telegram-native dark console: a compact account-status rail with explicit level and streak signals.
 
 interface UserProfileCardProps {
+  ownerId: string;
   username: string;
   level: number;
   xp: number;
@@ -64,6 +67,7 @@ function useLocalGreeting(): string {
  * directly on the page background.
  */
 export const UserProfileCard: React.FC<UserProfileCardProps> = ({
+  ownerId,
   username,
   level,
   xp,
@@ -75,6 +79,21 @@ export const UserProfileCard: React.FC<UserProfileCardProps> = ({
   notificationCount,
 }) => {
   const greeting = useLocalGreeting();
+  const queryClient = useQueryClient();
+  const { data: savedAvatar } = useQuery({
+    queryKey: ['profile-photo', ownerId],
+    queryFn: () => getMyProfilePhoto(ownerId),
+    enabled: Boolean(ownerId && ownerId !== 'dev-user'),
+    staleTime: 30 * 60_000,
+    refetchInterval: 45 * 60_000,
+    refetchIntervalInBackground: false,
+    retry: 1,
+  });
+  useEffect(() => {
+    const refreshPhoto = () => { void queryClient.invalidateQueries({ queryKey: ['profile-photo', ownerId] }); };
+    window.addEventListener('paxi:profile-photo-updated', refreshPhoto);
+    return () => window.removeEventListener('paxi:profile-photo-updated', refreshPhoto);
+  }, [ownerId, queryClient]);
   const isVip = Boolean(vipStatus && vipStatus.toLowerCase() !== 'none');
 
   return (
@@ -87,7 +106,7 @@ export const UserProfileCard: React.FC<UserProfileCardProps> = ({
         <div className="flex min-w-0 items-center gap-3.5">
         <EquippedIdentityAvatar
           displayName={username}
-          photoUrl={avatar}
+          photoUrl={savedAvatar ?? avatar}
           cosmetic={equippedCosmetic}
           className="h-14 w-14"
           imageClassName="rounded-full border-2 border-gold/90"

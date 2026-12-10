@@ -22,6 +22,9 @@
 html,
 body {
   height: 100%;
+  font-family: var(--font-sans);
+  font-optical-sizing: auto;
+  font-synthesis: none;
   background-color: #0F0D1B;
   overflow: hidden; /* the app shell itself never scrolls/bounces */
   -webkit-text-size-adjust: 100%;
@@ -80,6 +83,13 @@ body {
 .paxi-shell-scroll {
   overscroll-behavior-y: contain;
   scroll-padding-block: 1rem;
+}
+
+/* A consistent editorial hierarchy keeps the app polished and readable. */
+.paxi-app-shell :where(h1, h2, h3) {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.025em;
 }
 
 /* Only oversized semantic headings inside the player shell are restrained.

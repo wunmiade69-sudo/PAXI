@@ -52,7 +52,7 @@ export function CheckInPage(): JSX.Element {
 
   if (isLoadingToday) {
     return (
-      <main className="flex h-full min-w-0 flex-col gap-5 overflow-y-auto bg-ink px-4 py-5 pb-10 sm:px-6">
+      <main className="flex min-h-full min-w-0 flex-col gap-5 bg-ink px-4 py-5 pb-10 sm:px-6">
         <header>
           <SkeletonLoader variant="text" height="h-8" width="w-48" />
           <SkeletonLoader variant="text" height="h-4" width="w-64" className="mt-2" />
@@ -64,7 +64,7 @@ export function CheckInPage(): JSX.Element {
   }
 
   return (
-    <main className="flex h-full min-w-0 flex-col gap-5 overflow-y-auto bg-ink px-4 py-5 pb-10 sm:px-6">
+    <main className="flex min-h-full min-w-0 flex-col gap-5 bg-ink px-4 py-5 pb-10 sm:px-6">
       <header className="flex min-w-0 flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
           <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-gold">Daily reward ritual</p>
@@ -84,8 +84,6 @@ export function CheckInPage(): JSX.Element {
       ) : (
         <DailyCheckinCountdown checkinDate={today?.checkinDate} showAction={false} />
       )}
-
-      <StreakRecoveryCard />
 
       <section className="paxi-checkin-card relative isolate overflow-hidden rounded-3xl border border-gold/20 bg-gradient-to-br from-[#241d32] via-surface to-[#11101f] p-5 shadow-[0_18px_54px_rgba(0,0,0,0.24)] sm:p-6" aria-labelledby="checkin-streak-title">
         <div className="paxi-checkin-glow pointer-events-none absolute -right-16 -top-20 -z-10 h-56 w-56 rounded-full bg-gold/10 blur-3xl" aria-hidden="true" />
@@ -193,6 +191,8 @@ export function CheckInPage(): JSX.Element {
           </ul>
         </section>
       )}
+
+      <StreakRecoveryCard />
 
       <section aria-labelledby="checkin-history-title">
         <h2 id="checkin-history-title" className="mb-3 font-display text-sm font-semibold text-paper">Recent activity</h2>

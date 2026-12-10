@@ -93,7 +93,7 @@ export function createRewardedAdFlow(deps: Dependencies, onChange: (view: Reward
         await verify();
       } catch (error) {
         emit({ phase: trackingId ? 'pending' : 'error', message: trackingId
-          ? 'The ad did not load or its confirmation was delayed. No reward is confirmed yet. Check this session’s status; no new ad will open automatically.'
+          ? 'This ad could not be confirmed yet. Check its status before trying again. No new ad will open automatically.'
           : error instanceof Error && error.message.startsWith('Ads could not load.')
             ? error.message
             : 'An ad session could not be confirmed. Check your connection and daily eligibility, then try again later. No ad will open automatically.' });
@@ -104,7 +104,7 @@ export function createRewardedAdFlow(deps: Dependencies, onChange: (view: Reward
       busy = true;
       emit({ phase: 'verifying', message: null });
       try {
-        if (!await readStatus()) emit({ phase: 'pending', message: 'Still awaiting provider confirmation. No new ad was opened.' });
+        if (!await readStatus()) emit({ phase: 'pending', message: 'We’re still checking this ad view. No new ad was opened.' });
       } catch { emit({ phase: 'pending', message: 'Status is unavailable. Try a manual check later; do not start another ad to refresh it.' }); }
       finally { busy = false; }
     },

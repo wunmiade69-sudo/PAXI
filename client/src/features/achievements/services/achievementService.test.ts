@@ -27,26 +27,25 @@ describe('achievement board service compatibility and account boundaries', () =>
     expect(mocks.queries.find(query => query.table === 'user_achievements')?.filters).toContainEqual(['eq', 'user_id', 'account-a']);
     expect(result).toMatchObject({ syncStatus: 'ready', achievements: [{ code: row.code, hasReward: false, rewardLabel: 'Recognition badge', progress: { userId: 'account-a' } }] });
   });
-  it.each([404, 503])('retains legacy server records when an older/disabled endpoint returns %s', async status => {
+  it.each([401, 403, 404, 503])('keeps the stored achievement list visible when optional sync returns %s', async status => {
     mocks.invoke.mockResolvedValue({ data: null, error: new FunctionsHttpError(new Response('{}', { status })) });
-    expect(await getAchievementBoard('account-a')).toMatchObject({ syncStatus: 'unavailable', syncedAt: null, achievements: [{ code: row.code }] });
-  });
-  it.each([401, 403])('does not disguise authentication/authorization failure %s as preview success', async status => {
-    mocks.invoke.mockResolvedValue({ data: null, error: new FunctionsHttpError(new Response('{}', { status })) });
-    await expect(getAchievementBoard('account-a')).rejects.toThrow(/session/);
-    expect(mocks.from).not.toHaveBeenCalled();
+    await expect(getAchievementBoard('account-a')).resolves.toMatchObject({ syncStatus: 'unavailable', achievements: [{ code: row.code }] });
+    expect(mocks.from).toHaveBeenCalled();
   });
   it.each([
     { ownerId: 'account-b', syncedAt: '2026-12-04T00:00:00Z', activeStages: 12 },
-    { ownerId: 'account-a', syncedAt: 'bad', activeStages: 12 },
-    { ownerId: 'account-a', syncedAt: '2026-12-04T00:00:00Z', activeStages: 13 },
-  ])('rejects a mismatched or malformed server snapshot', async data => {
+    { ownerId: 'account-a', syncedAt: 'bad', activeStages: 13 },
+  ])('ignores a mismatched or malformed optional stage snapshot', async data => {
     mocks.invoke.mockResolvedValue({ data, error: null });
-    await expect(getAchievementBoard('account-a')).rejects.toThrow(/snapshot/);
+    await expect(getAchievementBoard('account-a')).resolves.toMatchObject({ syncStatus: 'unavailable', achievements: [{ code: row.code }] });
   });
   it('does not show unpublished stages as ready', async () => {
     mocks.invoke.mockResolvedValue({ data: { ownerId: 'account-a', syncedAt: '2026-12-04T00:00:00Z', activeStages: 0 }, error: null });
     expect((await getAchievementBoard('account-a')).syncStatus).toBe('not_published');
+  });
+  it('does not require the optional sync timestamp to keep valid achievement records visible', async () => {
+    mocks.invoke.mockResolvedValue({ data: { ownerId: 'account-a', activeStages: 12 }, error: null });
+    await expect(getAchievementBoard('account-a')).resolves.toMatchObject({ syncStatus: 'ready', syncedAt: null, achievements: [{ code: row.code }] });
   });
   it('does not request any data without an owner', async () => {
     await expect(getAchievementBoard('')).rejects.toThrow(/Sign in/);

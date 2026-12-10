@@ -2,7 +2,7 @@ export interface UsdtQuote {
   usdPerUsdt: number;
   tradedAt: number;
   receivedAt: number;
-  source: 'Kraken';
+  source: 'market-feed';
 }
 
 export const USDT_QUOTE_MAX_AGE_MS = 120_000;
@@ -32,7 +32,7 @@ export async function getUsdtQuote(signal?: AbortSignal): Promise<UsdtQuote> {
     }
     const [price, , tradeTime] = trades[0];
     if (typeof price !== 'string' || !/^\d+(\.\d+)?$/.test(price) || typeof tradeTime !== 'number') throw new Error('Invalid USDT market quote.');
-    const quote: UsdtQuote = { usdPerUsdt: Number(price), tradedAt: tradeTime * 1_000, receivedAt: Date.now(), source: 'Kraken' };
+    const quote: UsdtQuote = { usdPerUsdt: Number(price), tradedAt: tradeTime * 1_000, receivedAt: Date.now(), source: 'market-feed' };
     if (!isFreshUsdtQuote(quote)) throw new Error('USDT market quote is out of date.');
     return quote;
   } finally {

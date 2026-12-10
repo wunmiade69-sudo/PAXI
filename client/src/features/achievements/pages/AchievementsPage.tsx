@@ -129,7 +129,7 @@ export function AchievementsPage(): JSX.Element {
             <SkeletonLoader count={4} variant="card" height="h-24" />
           </div>
         ) : isError ? (
-          <EmptyState title="Achievements unavailable" description="Your achievements could not be loaded. Please try again." icon="⚠️" action={{ label: 'Try again', onClick: () => { void refetch(); } }} />
+          <EmptyState title="We couldn’t load your achievements" description="Your progress is safe. Check your connection and try again." icon="⚠️" action={{ label: 'Try again', onClick: () => { void refetch(); } }} />
         ) : (
           <div className="space-y-6">
             <section aria-label="Stage overview" className="rounded-2xl border border-gold/25 bg-gold/5 p-4">

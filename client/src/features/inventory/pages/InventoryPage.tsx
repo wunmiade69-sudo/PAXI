@@ -5,7 +5,6 @@ import { TopHeader } from '@/shared/layouts';
 import { Card, CardContent, Button, Badge, SkeletonLoader, EmptyState } from '@/shared/components/ui';
 import { haptics } from '@/lib/telegram/telegramClient';
 import { getMyInventory, equipCosmetic, unequipCosmetic, type InventoryItem } from '../services/inventoryService';
-import { ItemArtwork } from '@/shared/components/common/ItemArtwork';
 
 const CATEGORY_LABELS: Record<string, string> = {
   cosmetic: '🎨 Cosmetics',
@@ -73,7 +72,7 @@ export const InventoryPage: React.FC = () => {
           <div aria-hidden="true" className="absolute inset-x-5 top-0 h-px bg-gradient-to-r from-transparent via-gold/80 to-transparent" />
           <p className="relative text-[10px] font-bold uppercase tracking-[0.18em] text-gold/80">Collection ledger</p>
           <h2 className="relative mt-1 text-lg font-bold text-paper">Owned rewards & cosmetics</h2>
-          <p className="relative mt-1 text-xs leading-5 text-mist">Equip an owned cosmetic to make your profile loadout unmistakably yours.</p>
+          <p className="relative mt-1 text-xs leading-5 text-mist">Your items and rewards are listed here. Item artwork is coming soon.</p>
         </section>
 
         {error && <div className="rounded-xl border border-danger/25 bg-danger/10 px-3 py-2 text-sm text-danger" role="alert"><p>{error}</p><Button variant="secondary" size="sm" className="mt-2" onClick={() => { void load(); }}>Refresh inventory</Button></div>}
@@ -98,7 +97,10 @@ export const InventoryPage: React.FC = () => {
                   <Card key={item.itemId} variant="default" padding="md" className="group relative overflow-hidden border-gold/15 bg-[linear-gradient(135deg,rgba(21,18,39,0.98),rgba(11,11,24,0.98))] transition-all duration-200 hover:border-gold/35 hover:shadow-[0_12px_28px_rgba(3,2,12,0.2)]">
                     <div aria-hidden="true" className="absolute inset-y-0 left-0 w-px bg-gradient-to-b from-transparent via-gold/75 to-transparent" />
                     <CardContent className="relative flex items-center gap-3">
-                      <ItemArtwork artworkUrl={item.artworkUrl} code={item.code} name={item.name} category={item.category} rarity={item.rarity} className="h-20 w-20 shrink-0 rounded-2xl" />
+                      <div aria-label="Artwork coming soon" title="Artwork coming soon" className="flex h-20 w-20 shrink-0 flex-col items-center justify-center gap-1 rounded-2xl border border-white/8 bg-ink/70 text-gold/80">
+                        <span aria-hidden="true" className="text-xl">✦</span>
+                        <span className="text-center text-[8px] font-semibold uppercase tracking-wide text-mist">Artwork soon</span>
+                      </div>
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-1.5">
                           <p className="font-semibold text-paper">{item.name}</p>

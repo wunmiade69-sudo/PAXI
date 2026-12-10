@@ -23,9 +23,10 @@ export function useAchievementBoard() {
     queryFn: () => getAchievementBoard(ownerId!),
     enabled: status === 'authenticated' && Boolean(ownerId),
     staleTime: 60_000,
-    retry: false,
-    refetchOnWindowFocus: false,
-    refetchOnReconnect: false,
+    retry: 2,
+    retryDelay: (attempt: number) => Math.min(1_000 * (attempt + 1), 4_000),
+    refetchOnWindowFocus: true,
+    refetchOnReconnect: true,
   });
 }
 

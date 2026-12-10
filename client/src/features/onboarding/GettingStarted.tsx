@@ -7,6 +7,7 @@ const steps = [
   { title: 'Understand timed mining', text: 'Mining here is a timed in-app rewards session, not blockchain mining. A browser countdown is an estimate; PAXI checks every start and claim on the server.', path: '/mining', action: 'Explore mining' },
   { title: 'Follow a task’s progress', text: 'Read the instructions, perform the action and use the required verification. Opening a link or uploading a screenshot does not complete a task. Evidence review, completion and reward claims are separate.', path: '/tasks', action: 'Explore tasks' },
   { title: 'Keep currencies separate', text: 'PTS are in-app points. PAXI and USDT balances are account records; they do not by themselves prove token ownership or an on-chain transfer. Check each feature’s terms and wallet transaction status.', path: '/wallet', action: 'Explore wallet' },
+  { title: 'Recover a missed check-in', text: 'Before claiming today’s check-in, open Check-in. Recovery is only offered for an eligible missed previous day. Watch 3 ads one at a time, then tap Restore streak after PAXI confirms them. If you have already checked in after the gap, your new streak has started and the earlier day can no longer be restored. Recovery ads do not earn Points. You can use up to 4 recoveries each month.', path: '/checkin', action: 'Open check-in' },
 ];
 
 function GuideSession({ ownerId, autoStart }: { ownerId: string; autoStart: boolean }) {
@@ -34,7 +35,7 @@ function GuideSession({ ownerId, autoStart }: { ownerId: string; autoStart: bool
           <button type="button" onClick={() => step === steps.length - 1 ? close() : setStep(value => Math.min(steps.length - 1, value + 1))} className="min-h-11 rounded-full bg-gold px-5 text-xs font-semibold text-ink">{step === steps.length - 1 ? 'Finish guide' : 'Next'}</button>
         </div>
       </> : <div className="flex items-center justify-between gap-3">
-        <div><h2 className="text-sm font-semibold text-paper">Getting started</h2><p className="mt-1 text-xs text-mist">A short guide to tasks, mining and balances.</p></div>
+        <div><h2 className="text-sm font-semibold text-paper">Getting started</h2><p className="mt-1 text-xs text-mist">A short guide to PAXI rewards, tasks and account features.</p></div>
         <button type="button" onClick={() => { setStep(0); setOpen(true); }} className="min-h-11 shrink-0 px-2 text-xs font-semibold text-gold">Replay tutorial</button>
       </div>}
       <p className="mt-2 text-xs leading-5 text-mist">{persistent ? 'Guide preferences stay with this account on this device. Replay any time from Profile.' : 'Storage is unavailable. Guide preferences last only in this app session.'}</p>

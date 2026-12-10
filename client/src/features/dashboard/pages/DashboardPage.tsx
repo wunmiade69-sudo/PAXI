@@ -135,6 +135,7 @@ export const DashboardPage: React.FC = () => {
         ) : (
           <>
             <UserProfileCard
+              ownerId={bootstrap.profile.id}
               username={username}
               level={bootstrap.xp.currentLevel}
               xp={parseInt(bootstrap.xp.currentXp as any) || 0}

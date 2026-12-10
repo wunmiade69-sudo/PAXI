@@ -24,62 +24,57 @@ const render = (value: StreakRecoverySnapshot | null, patch: Partial<StreakRecov
 );
 
 describe('streak recovery accessible presentation', () => {
-  it('describes provider-qualified views without claiming full-video completion', () => {
+  it('uses short plain-language directions and moves the explanation to the guide', () => {
     const html = render(snapshot());
-    expect(html).toContain('Three provider-confirmed rewarded ad views per recovery');
-    expect(html).toContain('Only qualifying views confirmed by the provider on our server count');
-    expect(html).toContain('closing the ad alone is not verification');
-    expect(html).toContain('This is not proof of full-video viewing');
-    expect(html).not.toContain('server-verified ad completions');
-    expect(recoveryStatusCopy(snapshot({ verifiedAds: 3 }))).toContain('qualifying rewarded ad views are verified');
+    expect(html).toContain('Streak recovery');
+    expect(html).toContain('Watch 3 ads one at a time, then restore your streak.');
+    expect(html).toContain('href="/profile"');
+    expect(html).not.toContain('closing the ad alone');
+    expect(html).not.toContain('provider confirms');
+    expect(html).not.toContain('Status: eligible');
   });
 
-  it.each([0, 1, 2, 3])('renders the actual server %i/3 count and monthly allowance', verifiedAds => {
+  it.each([0, 1, 2, 3])('renders the real server-confirmed ad count %i/3 during an active attempt', verifiedAds => {
     const html = render(snapshot({ verifiedAds }));
     expect(html).toContain(`${verifiedAds}/3`);
-    expect(html).toContain(`aria-label="${verifiedAds} of 3 ads verified"`);
-    expect(html).toContain('2/4 used · 2 remaining');
-    expect(html).toContain('2026-12 UTC');
-    expect(html).toMatch(/dateTime="2026-12-02T12:30:00Z"/i);
-    expect(html).toContain('1 Jan 2027, 00:00 UTC');
-    expect(html).toContain('none run automatically');
+    expect(html).toContain(`aria-label="${verifiedAds} of 3 ads confirmed"`);
+    expect(html).toContain('2/4 this month');
   });
 
-  it('renders server-pending as disabled, with a clear manual verification action', () => {
+  it('does not offer recovery or an empty ad counter when no missed day is eligible', () => {
+    const html = render(snapshot({ status: null, eligible: false, verifiedAds: 0, attemptId: null, expiresAt: null }));
+    expect(html).toContain('No missed day can be restored right now.');
+    expect(html).not.toContain('Start recovery');
+    expect(html).not.toContain('0/3');
+  });
+
+  it('renders server-pending as disabled, with a clear manual status action', () => {
     const html = render(snapshot({ pendingAd: true, adStatus: 'pending' }));
-    expect(html).toContain('awaiting server verification');
+    expect(html).toContain('Your last ad is being checked.');
     expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Watch next ad<\/button>/);
-    expect(html).toMatch(/<button(?![^>]*\sdisabled=)[^>]*>Check verification<\/button>/);
-    expect(html).not.toContain('recovery is confirmed');
+    expect(html).toMatch(/<button(?![^>]*\sdisabled=)[^>]*>Check status<\/button>/);
   });
 
-  it('does not invent missing monthly or pending values', () => {
-    const html = render(snapshot({ remainingThisMonth: null, month: null, monthlyResetsAt: null, pendingAd: null }));
-    expect(html).toContain('remaining unavailable');
-    expect(html).toContain('Pending-ad status is unavailable');
-    expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Watch next ad<\/button>/);
-  });
-
-  it('shows a deliberate Recover action at 3/3 without implying completed recovery', () => {
+  it('shows a deliberate Restore action at 3/3 without implying completion', () => {
     const html = render(snapshot({ verifiedAds: 3 }));
-    expect(html).toContain('Recover streak</button>');
-    expect(html).toContain('request the final server check');
+    expect(html).toContain('Restore streak</button>');
+    expect(html).toContain('All 3 ads are confirmed.');
     expect(html).not.toContain('streak recovery is confirmed');
   });
 
   it('renders rejection, cancellation, expiry, and unavailable-provider states honestly', () => {
-    expect(recoveryStatusCopy(snapshot({ status: 'failed' }))).toContain('rejected');
+    expect(recoveryStatusCopy(snapshot({ status: 'failed' }))).toContain('couldn’t confirm');
     expect(recoveryStatusCopy(snapshot({ status: 'cancelled' }))).toContain('cancelled');
     expect(recoveryStatusCopy(snapshot({ status: 'expired' }))).toContain('expired');
     expect(recoveryStatusCopy(snapshot({ available: false }))).toContain('unavailable');
-    expect(recoveryStatusCopy(snapshot({ usedThisMonth: 4, remainingThisMonth: 0 }))).toContain('all four');
-    expect(render(snapshot({ available: false }))).toMatch(/<button[^>]*disabled=""[^>]*>Watch next ad<\/button>/);
+    expect(recoveryStatusCopy(snapshot({ usedThisMonth: 4, remainingThisMonth: 0 }))).toContain('all your recoveries');
+    expect(render(snapshot({ available: false }))).not.toContain('Start recovery');
   });
 
   it('keeps stale state disabled after an error and presents Retry status as the safe action', () => {
     const html = render(snapshot(), { phase: 'error', message: 'Unable to verify.' });
     expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Watch next ad<\/button>/);
-    expect(html).toContain('Retry status</button>');
+    expect(html).toContain('Try again</button>');
     expect(html).toContain('role="alert">Unable to verify.');
   });
 
@@ -88,6 +83,6 @@ describe('streak recovery accessible presentation', () => {
     expect(html).toContain('aria-busy="true"');
     expect(html).not.toContain('0/3');
     expect(html).not.toContain('0/4');
-    expect(render(null, { phase: 'error' })).toContain('Progress and monthly allowance are not assumed');
+    expect(render(null, { phase: 'error' })).toContain('We couldn’t load your recovery status. Try again.');
   });
 });

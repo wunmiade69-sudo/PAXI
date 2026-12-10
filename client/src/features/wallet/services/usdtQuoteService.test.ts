@@ -11,7 +11,7 @@ describe('public USDT quote: real trade age, no peg assumption or settlement aut
   it('uses the trade timestamp and sends no identity or credentials', async () => {
     fetchMock.mockResolvedValue(new Response(JSON.stringify(body())));
     const quote = await getUsdtQuote();
-    expect(quote).toEqual({ usdPerUsdt: 0.9981, tradedAt: now, receivedAt: now, source: 'Kraken' });
+    expect(quote).toEqual({ usdPerUsdt: 0.9981, tradedAt: now, receivedAt: now, source: 'market-feed' });
     const [url, options] = fetchMock.mock.calls[0]!;
     expect(url).toBe('https://api.kraken.com/0/public/Trades?pair=USDTUSD&count=1');
     expect(options).toMatchObject({ credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer' });
@@ -32,7 +32,7 @@ describe('public USDT quote: real trade age, no peg assumption or settlement aut
     fetchMock.mockResolvedValue(response); await expect(getUsdtQuote()).rejects.toThrow(); expect(fetchMock).toHaveBeenCalledTimes(1);
   });
   it('hides a quote as soon as its trade or receipt passes the freshness boundary', () => {
-    const quote = { usdPerUsdt: 0.9981, tradedAt: now, receivedAt: now, source: 'Kraken' as const };
+    const quote = { usdPerUsdt: 0.9981, tradedAt: now, receivedAt: now, source: 'market-feed' as const };
     expect(isFreshUsdtQuote(quote, now + USDT_QUOTE_MAX_AGE_MS)).toBe(true);
     expect(isFreshUsdtQuote(quote, now + USDT_QUOTE_MAX_AGE_MS + 1)).toBe(false);
     expect(isFreshUsdtQuote({ ...quote, receivedAt: now - USDT_QUOTE_MAX_AGE_MS - 1 }, now)).toBe(false);
