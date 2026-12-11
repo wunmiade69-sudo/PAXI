@@ -15,12 +15,12 @@ export function getTaskTimeline(task: TaskWithProgress): TaskTimelineStep[] {
     const submitted = Boolean(evidence && evidence.status !== 'uploading');
     steps.push({
       label: evidence?.status === 'uploading' ? 'Upload prepared' : 'Evidence submitted',
-      detail: evidence?.status === 'uploading' ? 'Not yet queued for review. Finish or retry the upload.' : submitted ? 'Latest submitted attempt recorded.' : 'Follow the instructions and send evidence.',
+      detail: evidence?.status === 'uploading' ? 'Upload in progress. Retry if it does not finish.' : submitted ? 'Your screenshot has been received.' : 'Complete the task and submit your screenshot.',
       recorded: Boolean(evidence), timestamp: submitted ? evidence?.submittedAt : null,
     });
     steps.push({
       label: evidence?.status === 'approved' ? 'Evidence approved' : evidence?.status === 'rejected' ? 'Changes requested' : 'Under review',
-      detail: evidence?.status === 'approved' ? 'Approval alone is not a reward claim.' : evidence?.status === 'rejected' ? 'Read the feedback before resubmitting.' : evidence?.status === 'pending' ? 'Awaiting an administrator’s decision.' : 'Review starts after submission.',
+      detail: evidence?.status === 'approved' ? 'Your task completion has been recorded.' : evidence?.status === 'rejected' ? 'Review the feedback and submit an updated screenshot.' : evidence?.status === 'pending' ? 'The task team is reviewing your submission.' : 'Submit your screenshot to begin the review.',
       recorded: Boolean(evidence && ['pending', 'approved', 'rejected'].includes(evidence.status)),
     });
   }
@@ -45,7 +45,6 @@ export function TaskTimeline({ task, defaultOpen = false }: { task: TaskWithProg
   return (
     <details open={defaultOpen || undefined} className="w-full min-w-0 overflow-hidden rounded-lg border border-paper/10 px-3 py-2">
       <summary className="min-h-8 cursor-pointer whitespace-normal break-words py-1 text-xs font-semibold leading-5 text-paper">Task activity &amp; status</summary>
-      <p className="mt-2 text-xs leading-5 text-mist [overflow-wrap:anywhere]">Latest progress snapshot and evidence attempt only, not a full history. Review timestamps are not supplied.</p>
       <ol aria-label={`Status timeline for ${task.title}`} className="mt-3 min-w-0 space-y-3 border-l border-paper/15 pl-4">
         {getTaskTimeline(task).map(step => (
           <li key={step.label} className="relative min-w-0 text-xs [overflow-wrap:anywhere]">
