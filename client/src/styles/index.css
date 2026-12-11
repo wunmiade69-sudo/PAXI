@@ -1,10 +1,10 @@
-/* PAXI: graphite surfaces, gold actions and value, violet secondary emphasis.
-   Space Grotesk headings and IBM Plex Sans body copy retain the product identity. */
+/* PAXI: graphite surfaces, gold actions and violet secondary emphasis.
+   Local system font stacks avoid blocking first paint on third-party font CDNs. */
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: Inter, "Segoe UI", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: "Segoe UI", Inter, ui-sans-serif, system-ui, sans-serif;
   --color-ink: #0f0d1b;
   --color-surface: #17142a;
   --color-paper: #f5f3fa;
