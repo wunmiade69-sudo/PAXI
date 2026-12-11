@@ -509,6 +509,26 @@ export const ProfilePage: React.FC = () => {
             </div>
           </div>
 
+          <div>
+            <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
+              Help &amp; Safety
+            </h3>
+            <Link
+              to="/privacy"
+              onClick={() => haptics.selection()}
+              className="flex items-center justify-between rounded-xl border border-border bg-card p-3.5 transition-all hover:bg-card/80 active:scale-[0.98]"
+            >
+              <span className="flex items-center gap-3">
+                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-violet/15 text-violet">🔒</span>
+                <span>
+                  <span className="block text-sm font-medium text-white">Privacy &amp; Safety</span>
+                  <span className="block text-xs text-slate-400">Account security and screenshot guidance</span>
+                </span>
+              </span>
+              <span className="text-slate-500">→</span>
+            </Link>
+          </div>
+
           {isAdmin && (
             <div>
               <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
