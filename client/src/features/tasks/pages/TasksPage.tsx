@@ -1,6 +1,6 @@
 // PAXI Telegram-native dark console: compact action cards direct players to trusted server-authorized work, never simulate task completion locally.
 import { type JSX, useEffect, useRef, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { TaskTimeline } from '../components/TaskTimeline';
 import {
   useClaimTask,
@@ -304,7 +304,11 @@ function TaskRow({ task }: { task: TaskWithProgress }): JSX.Element {
           <p className="mt-1 whitespace-pre-wrap break-words text-xs leading-5 text-paper">{task.socialEvidence.reviewNote}</p>
         </div>
       )}
-      {isManualSocialTask && <p className="text-xs leading-5 text-mist [overflow-wrap:anywhere]">Manual review required. Complete the stated research, learning or feedback mission, then submit evidence. Opening a link does not complete this task. PAXI does not reward artificial likes, follows, subscriptions, shares, comments or views. Hide unrelated personal details; never share passwords, recovery phrases or payment details.</p>}
+      {isManualSocialTask && (
+        <Link to="/privacy" className="inline-flex min-h-9 items-center text-xs font-medium text-gold underline-offset-4 hover:underline">
+          Privacy &amp; screenshot guidance
+        </Link>
+      )}
       <TaskTimeline task={task} defaultOpen={selected} />
       {submitSocialEvidence.isError &&
         submitSocialEvidence.variables?.taskId === task.id && (
