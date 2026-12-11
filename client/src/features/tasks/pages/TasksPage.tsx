@@ -298,6 +298,12 @@ function TaskRow({ task }: { task: TaskWithProgress }): JSX.Element {
           {task.manualSocialTarget.instructions}
         </p>
       )}
+      {isManualSocialTask && task.socialEvidence?.status === 'rejected' && task.socialEvidence.reviewNote && (
+        <div role="status" className="rounded-lg border border-danger/25 bg-danger/10 px-3 py-3">
+          <p className="text-xs font-semibold text-danger">Reviewer feedback</p>
+          <p className="mt-1 whitespace-pre-wrap break-words text-xs leading-5 text-paper">{task.socialEvidence.reviewNote}</p>
+        </div>
+      )}
       {isManualSocialTask && <p className="text-xs leading-5 text-mist [overflow-wrap:anywhere]">Manual review required. Complete the stated research, learning or feedback mission, then submit evidence. Opening a link does not complete this task. PAXI does not reward artificial likes, follows, subscriptions, shares, comments or views. Hide unrelated personal details; never share passwords, recovery phrases or payment details.</p>}
       <TaskTimeline task={task} defaultOpen={selected} />
       {submitSocialEvidence.isError &&
