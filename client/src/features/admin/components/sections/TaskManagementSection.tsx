@@ -74,7 +74,7 @@ function evidenceProviderLabel(item: AdminSocialEvidence): string {
 function providerIdentifierLabel(provider: ManualTaskProvider): string {
   switch (provider) {
     case 'website': return 'Website domain';
-    case 'telegram_bot': return 'Bot username';
+    case 'telegram_bot': return 'Telegram bot or Mini App username';
     case 'reddit': return 'Subreddit';
     case 'linkedin': return 'LinkedIn profile or company slug';
     case 'facebook': return 'Facebook page, profile or group ID';
@@ -87,7 +87,7 @@ function providerIdentifierLabel(provider: ManualTaskProvider): string {
 function providerIdentifierPlaceholder(provider: ManualTaskProvider): string {
   switch (provider) {
     case 'website': return 'www.yoursite.com';
-    case 'telegram_bot': return 'YourBot';
+    case 'telegram_bot': return 'MyAgeApp or YourBot';
     case 'reddit': return 'PAXI';
     case 'linkedin': return 'paxi or company slug';
     case 'facebook': return 'PAXI or page slug';
@@ -100,7 +100,7 @@ function providerIdentifierPlaceholder(provider: ManualTaskProvider): string {
 function providerUrlPlaceholder(provider: ManualTaskProvider): string {
   switch (provider) {
     case 'website': return 'https://www.yoursite.com/mission';
-    case 'telegram_bot': return 'https://t.me/YourBot?start=paxi';
+    case 'telegram_bot': return 'https://t.me/MyAgeApp?startapp=payload or https://t.me/YourBot?start=paxi';
     case 'reddit': return 'https://www.reddit.com/r/PAXI/';
     case 'linkedin': return 'https://www.linkedin.com/company/paxi/';
     case 'facebook': return 'https://www.facebook.com/PAXI';
@@ -838,8 +838,7 @@ export default function TaskManagementSection(): JSX.Element {
           {draft.requirementType === "manual_social_evidence" && (
             <div className="space-y-3 rounded-xl border border-violet/25 bg-ink/70 p-3 sm:col-span-2">
               <p className="text-xs leading-relaxed text-mist">
-                Players can submit one private screenshot. The task stays
-                pending until another admin approves it.
+                Players can submit one private screenshot. Telegram supports both bot start= links and Mini App startapp= links. Evidence stays under review until an authorized admin approves it.
               </p>
               <div className="grid gap-3 sm:grid-cols-2">
                 <label className="space-y-1 text-xs text-mist">
