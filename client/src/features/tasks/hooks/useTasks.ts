@@ -15,7 +15,12 @@ export function useTasksByFrequency(frequency: TaskFrequency) {
     queryFn: () => getTasksByFrequency(frequency, ownerId),
     enabled: status === 'authenticated' && Boolean(ownerId),
     retry: false,
-    refetchOnWindowFocus: false,
+    // Manual-review tasks can change state while the player is waiting.
+    // Refresh the one-time community list in the foreground so approval or
+    // rejection appears without requiring a full app restart.
+    refetchInterval: frequency === 'one_time' ? 20_000 : false,
+    refetchIntervalInBackground: false,
+    refetchOnWindowFocus: true,
   });
 }
 
