@@ -36,6 +36,22 @@ describe('player-facing copy guards', () => {
     expect(wallet).not.toContain('Server-calculated account total');
   });
 
+  it('keeps task screens concise and centralizes detailed privacy guidance', () => {
+    const tasks = read('client/src/features/tasks/pages/TasksPage.tsx');
+    const templates = read('client/src/features/admin/components/sections/taskTemplates.ts');
+    const gettingStarted = read('client/src/features/onboarding/GettingStarted.tsx');
+    const privacy = read('client/src/features/privacy/pages/PrivacySafetyPage.tsx');
+
+    expect(tasks).not.toContain('artificial likes');
+    expect(tasks).not.toContain('Never share passwords');
+    expect(templates).not.toContain('Never provide Telegram passwords');
+    expect(templates).not.toContain('artificial likes');
+    expect(gettingStarted).not.toContain('Opening a link or uploading a screenshot does not complete a task');
+    expect(privacy).toContain('Telegram login code (OTP)');
+    expect(privacy).toContain('wallet recovery phrase');
+    expect(privacy).toContain('artificial engagement');
+  });
+
   it('uses friendly authentication copy instead of ledger and settlement jargon', () => {
     const auth = read('client/src/features/auth/pages/AuthenticationPage.tsx');
     expect(auth).not.toContain('Reward ledger');
