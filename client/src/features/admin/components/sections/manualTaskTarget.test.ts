@@ -16,6 +16,9 @@ describe('manual task target validation', () => {
     expect(normalizeManualTaskTarget('x', 'PaxiWeb3', 'https://x.com/PaxiWeb3')).not.toBeNull();
     expect(normalizeManualTaskTarget('reddit', 'PAXI', 'https://www.reddit.com/r/PAXI/')).not.toBeNull();
     expect(normalizeManualTaskTarget('telegram_bot', 'PaxiBot', 'https://t.me/PaxiBot?start=paxi')).not.toBeNull();
+    expect(normalizeManualTaskTarget('telegram_bot', 'argo', 'https://t.me/argo?start=a_EDFDVDR9')).not.toBeNull();
+    expect(normalizeManualTaskTarget('telegram_bot', 'MyAgeApp', 'https://t.me/MyAgeApp?startapp=r7416266174')).not.toBeNull();
+    expect(normalizeManualTaskTarget('telegram_bot', '@MyAgeApp', 'https://t.me/MyAgeApp?startapp=r7416266174')?.identifier).toBe('MyAgeApp');
   });
 
   it.each([
@@ -27,6 +30,9 @@ describe('manual task target validation', () => {
     ['website', '127.0.0.1', 'https://127.0.0.1/secret'],
     ['website', 'example.org', 'http://example.org/mission'],
     ['youtube', 'PaxiWeb3', 'javascript:alert(1)'],
+    ['telegram_bot', 'MyAgeApp', 'https://t.me/SomeOtherApp?startapp=r7416266174'],
+    ['telegram_bot', 'MyAgeApp', 'https://t.me/MyAgeApp?startapp=bad%20payload'],
+    ['telegram_bot', 'MyAgeApp', 'https://t.me/MyAgeApp?startapp=ok&start=also'],
   ] as const)('rejects invalid or mismatched %s destination', (provider, identifier, url) => {
     expect(normalizeManualTaskTarget(provider, identifier, url)).toBeNull();
   });
