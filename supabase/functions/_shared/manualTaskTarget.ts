@@ -58,10 +58,17 @@ export function normalizeManualTaskTarget(
       same(parts[0], 'r') && same(parts[1], id)) {
       return { identifier: id, url: url.toString() };
     }
-    if (provider === 'telegram_bot' && /^(?=.{4,32}$)[A-Za-z][A-Za-z0-9_]*bot$/i.test(id) &&
+    if (provider === 'telegram_bot' && /^(?=.{4,32}$)[A-Za-z][A-Za-z0-9_]*$/i.test(id) &&
       ['t.me', 'www.t.me'].includes(host) && parts.length === 1 && same(parts[0], id)) {
+      // Telegram bot deep links use start=; Mini App links use startapp=.
+      // Accept one supported launch parameter only, with Telegram-safe payload characters.
       const params = [...url.searchParams.entries()];
-      if (params.some(([key, value]) => key !== 'start' || !/^[A-Za-z0-9_-]{1,64}$/.test(value)) || params.length > 1) return null;
+      if (params.length > 1) return null;
+      if (params.length === 1) {
+        const [key, value] = params[0];
+        const maxLength = key === 'start' ? 64 : key === 'startapp' ? 512 : 0;
+        if (!maxLength || value.length < 1 || value.length > maxLength || !/^[A-Za-z0-9_-]+$/.test(value)) return null;
+      }
       return { identifier: id, url: url.toString() };
     }
     if (provider === 'website' && isSafePublicHost(host) && host === id.toLowerCase()) {
