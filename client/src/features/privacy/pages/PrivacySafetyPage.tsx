@@ -1,8 +1,8 @@
-import type { JSX } from 'react';
+import type { JSX, ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { TopHeader } from '@/shared/layouts';
 
-function GuidanceSection({ title, children }: { title: string; children: React.ReactNode }): JSX.Element {
+function GuidanceSection({ title, children }: { title: string; children: ReactNode }): JSX.Element {
   return (
     <section className="space-y-2 rounded-2xl border border-paper/10 bg-surface p-4 sm:p-5">
       <h2 className="text-sm font-semibold text-paper">{title}</h2>
