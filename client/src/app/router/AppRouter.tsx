@@ -23,6 +23,7 @@ const JackpotPage = route(() => import('@features/jackpot/pages/JackpotPage'), '
 const LuckyDrawPage = route(() => import('@features/lucky-draw/pages/LuckyDrawPage'), 'LuckyDrawPage');
 const InventoryPage = route(() => import('@features/inventory/pages/InventoryPage'), 'InventoryPage');
 const ProfilePage = route(() => import('@features/profile/pages/ProfilePage'), 'ProfilePage');
+const PrivacySafetyPage = route(() => import('@features/privacy/pages/PrivacySafetyPage'), 'PrivacySafetyPage');
 const VipPage = route(() => import('@features/vip/pages/VipPage'), 'VipPage');
 const BoostersPage = route(() => import('@features/boosters/pages/BoostersPage'), 'BoostersPage');
 const LeaderboardPage = route(() => import('@features/leaderboard/pages/LeaderboardPage'), 'LeaderboardPage');
@@ -68,6 +69,7 @@ export function AppRouter(): JSX.Element {
         <Route path="/lucky-draw" element={<LuckyDrawPage />} />
         <Route path="/inventory" element={<InventoryPage />} />
         <Route path="/profile" element={<ProfilePage />} />
+        <Route path="/privacy" element={<PrivacySafetyPage />} />
         <Route path="/vip" element={<VipPage />} />
         <Route path="/boosters" element={<BoostersPage />} />
         <Route path="/leaderboard" element={<LeaderboardPage />} />
