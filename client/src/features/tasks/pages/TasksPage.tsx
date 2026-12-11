@@ -36,6 +36,7 @@ function TaskRow({ task }: { task: TaskWithProgress }): JSX.Element {
   const [searchParams] = useSearchParams();
   const selected = searchParams.get('task') === task.id;
   const [linkError, setLinkError] = useState<string | null>(null);
+  const [selectedEvidenceFile, setSelectedEvidenceFile] = useState<File | null>(null);
   const claimTask = useClaimTask();
   const verifyTelegramTask = useVerifyTelegramTask();
   const submitSocialEvidence = useSubmitSocialTaskEvidence();
@@ -114,10 +115,13 @@ function TaskRow({ task }: { task: TaskWithProgress }): JSX.Element {
       }
     } catch { setLinkError('This task link could not be opened. Contact an administrator; no task completion was recorded.'); }
   };
-  const uploadEvidence = (file: File | null) => {
-    if (!file) return;
+  const uploadEvidence = () => {
+    if (!selectedEvidenceFile || submitSocialEvidence.isPending) return;
     haptics.impact("light");
-    submitSocialEvidence.mutate({ taskId: task.id, file });
+    submitSocialEvidence.mutate(
+      { taskId: task.id, file: selectedEvidenceFile },
+      { onSuccess: () => setSelectedEvidenceFile(null) },
+    );
   };
 
   return (
@@ -164,32 +168,53 @@ function TaskRow({ task }: { task: TaskWithProgress }): JSX.Element {
               >
                 {`Open ${MANUAL_TASK_PROVIDER_LABELS[task.manualSocialTarget?.provider ?? 'x']}`}
               </button>
-              {evidencePending || evidenceApproved ? (
-                <span className="block w-full min-w-0 whitespace-normal break-words rounded-full bg-paper/10 px-4 py-2 text-center text-xs font-semibold leading-snug text-mist">
-                  {evidenceApproved ? 'Evidence approved — refresh status' : 'Awaiting review'}
-                </span>
+              {evidencePending ? (
+                <div role="status" className="rounded-xl border border-gold/25 bg-gold/10 px-3 py-3 text-left">
+                  <p className="text-sm font-semibold text-gold">Submitted · Under review</p>
+                  <p className="mt-1 text-xs leading-5 text-mist">Your screenshot was received. No need to upload it again. We’ll update this task after an administrator reviews it.</p>
+                  {task.socialEvidence?.submittedAt && <time className="mt-1 block text-[11px] text-mist/80" dateTime={task.socialEvidence.submittedAt}>{new Date(task.socialEvidence.submittedAt).toLocaleString()}</time>}
+                </div>
+              ) : evidenceApproved ? (
+                <div role="status" className="rounded-xl border border-success/25 bg-success/10 px-3 py-3 text-left">
+                  <p className="text-sm font-semibold text-success">Evidence approved</p>
+                  <p className="mt-1 text-xs leading-5 text-mist">{isCompleted ? 'Your task is complete. Claim your reward below.' : 'Approval recorded. Refresh status if the reward action has not appeared yet.'}</p>
+                </div>
               ) : (
-                <label
-                  className={`block w-full min-w-0 whitespace-normal break-words cursor-pointer rounded-full bg-violet px-4 py-2 text-center text-xs font-semibold leading-snug text-paper transition-transform duration-150 ${submitSocialEvidence.isPending ? "cursor-wait opacity-60" : "active:scale-95"}`}
-                >
-                  {submitSocialEvidence.isPending
-                    ? "Submitting…"
-                    : task.socialEvidence?.status === 'uploading'
-                      ? 'Retry screenshot upload'
-                    : task.socialEvidence?.status === "rejected"
-                      ? "Resubmit screenshot"
-                      : "Send screenshot"}
-                  <input
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp"
-                    className="sr-only"
-                    disabled={submitSocialEvidence.isPending}
-                    onChange={event => {
-                      uploadEvidence(event.target.files?.[0] ?? null);
-                      event.currentTarget.value = "";
-                    }}
-                  />
-                </label>
+                <div className="w-full min-w-0 space-y-2">
+                  <label className="block cursor-pointer rounded-xl border border-paper/15 bg-ink px-3 py-3 text-center text-xs font-semibold text-paper hover:border-violet/60">
+                    {selectedEvidenceFile ? 'Choose a different screenshot' : task.socialEvidence?.status === 'rejected' ? 'Choose a new screenshot' : 'Choose screenshot'}
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      className="sr-only"
+                      disabled={submitSocialEvidence.isPending}
+                      onChange={event => {
+                        setSelectedEvidenceFile(event.currentTarget.files?.[0] ?? null);
+                        event.currentTarget.value = "";
+                      }}
+                    />
+                  </label>
+                  {selectedEvidenceFile && (
+                    <div className="rounded-lg bg-ink px-3 py-2">
+                      <p className="break-all text-xs font-medium text-paper">{selectedEvidenceFile.name}</p>
+                      <p className="mt-1 text-[11px] text-mist">{(selectedEvidenceFile.size / 1024).toFixed(0)} KB · JPEG, PNG or WebP</p>
+                    </div>
+                  )}
+                  <button
+                    type="button"
+                    disabled={!selectedEvidenceFile || submitSocialEvidence.isPending}
+                    onClick={uploadEvidence}
+                    className="w-full rounded-full bg-violet px-4 py-3 text-center text-xs font-semibold text-paper transition-transform enabled:active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    {submitSocialEvidence.isPending ? 'Submitting screenshot…' : 'Submit screenshot'}
+                  </button>
+                  {task.socialEvidence?.status === 'rejected' && (
+                    <p className="text-xs leading-5 text-danger">Previous submission needs changes. Read the reviewer’s feedback below before resubmitting.</p>
+                  )}
+                  {task.socialEvidence?.status === 'uploading' && (
+                    <p className="text-xs leading-5 text-mist">A previous upload did not finish. Choose the screenshot again and submit.</p>
+                  )}
+                </div>
               )}
             </>
           )}
@@ -227,10 +252,7 @@ function TaskRow({ task }: { task: TaskWithProgress }): JSX.Element {
             </span>
           ) : isManualSocialTask ? (
             <span className="block w-full min-w-0 whitespace-normal break-words rounded-full bg-paper/10 px-4 py-2 text-center text-xs font-semibold leading-snug text-mist">
-              {evidencePending
-                 ? "Admin review required"
-                 : evidenceApproved ? 'Waiting for completion record'
-                 : "Screenshot required"}
+              {evidencePending ? "Submitted · under review" : evidenceApproved ? (isCompleted ? "Approved · ready to claim" : "Approved · syncing completion") : task.socialEvidence?.status === 'rejected' ? "Changes requested · resubmit evidence" : "Screenshot not submitted"}
             </span>
           ) : action ? (
             <span className="block w-full min-w-0 whitespace-normal break-words rounded-full bg-paper/10 px-4 py-2 text-center text-xs font-semibold leading-snug text-mist">
